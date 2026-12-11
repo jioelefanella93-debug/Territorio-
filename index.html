@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#24415f"><meta name="description" content="Gestione offline dei territori e dei 9 blocchi">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Territorio">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Territorio">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Territorio</title>
 <style>
@@ -14,17 +14,18 @@ header{background:var(--navy);color:white;padding:18px 16px 16px;position:sticky
 main{max-width:900px;margin:auto;padding:16px 14px 90px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0 18px}
 .card{border-radius:15px;padding:13px 10px;text-align:center;box-shadow:0 2px 8px #18334c0c}.card b{display:block;font-size:26px}.card span{font-size:11px;font-weight:800;letter-spacing:.07em}
 .red{background:#fbe7e7;color:#9e3030}.yellow{background:#fff4d4;color:#785b00}.green{background:#e1f3eb;color:#216b4c}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;gap:8px}.section-title h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
-.territories{display:grid;gap:10px}.territory-card{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px #18334c08}
-.territory-main{flex:1;min-width:0}.territory-name{width:100%;border:1px solid transparent;border-radius:8px;padding:6px 8px;margin:-4px 0 2px -8px;font-weight:750;font-size:16px;color:var(--navy);background:transparent}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;gap:8px}.section-title h2,.section-title h3{margin:0}.section-title h2{font-size:17px}.muted{color:var(--muted);font-size:12px}
+.territories{display:grid;gap:10px}.territory-card{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 2px 8px #18334c08}
+.territory-main{flex:1;min-width:130px}.territory-name{width:100%;border:1px solid transparent;border-radius:8px;padding:6px 8px;margin:-4px 0 2px -8px;font-weight:750;font-size:16px;color:var(--navy);background:transparent}
 .territory-name:hover{background:#f5f8fc;border-color:var(--line)}.territory-name:focus{outline:none;background:#fbfcfe;border-color:var(--navy)}
+.territory-actions{display:flex;gap:6px;flex-shrink:0}
 .blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.block{background:white;border:1px solid var(--line);border-radius:14px;padding:15px 10px;text-align:left;min-height:84px;box-shadow:0 2px 8px #18334c08}
 .block strong{display:block;color:var(--navy);font-size:15px}.mini{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%}.block small,.territory-card small{color:var(--muted);font-size:11px}
 button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;-webkit-appearance:none;appearance:none}
-.btn{background:var(--navy);color:white;border-radius:11px;padding:10px 13px;font-weight:650;white-space:nowrap}.btn.light{background:#e8eef5;color:var(--navy)}.btn.danger{background:#fbe7e7;color:#a52d2d}
+.btn{background:var(--navy);color:white;border-radius:11px;padding:10px 13px;font-weight:650;white-space:nowrap}.btn.light{background:#e8eef5;color:var(--navy)}.btn.danger{background:#fbe7e7;color:#a52d2d}.btn.confirming{background:#c53030;color:#ffffff}.btn.sm{padding:8px 11px;font-size:13px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #18334c08}
-.panel h3{margin:0 0 10px;font-size:16px}.tabs{display:flex;gap:7px;margin:14px 0}.tab{flex:1;background:#e8eef5;color:var(--navy);border-radius:10px;padding:10px 6px;font-weight:700}.tab.active{background:var(--navy);color:white}
+.panel h3{margin:0 0 4px;font-size:16px}.panel .section-title{margin-top:0}.tabs{display:flex;gap:7px;margin:14px 0}.tab{flex:1;background:#e8eef5;color:var(--navy);border-radius:10px;padding:10px 6px;font-weight:700}.tab.active{background:var(--navy);color:white}
 .case-row{position:relative;display:flex;flex-direction:column;gap:8px;padding:11px 6px;border-bottom:1px solid #edf1f5;border-radius:8px}.case-row:last-child{border-bottom:0}
 .case-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .num{font-weight:750;color:#8090a1;min-width:30px}
@@ -47,7 +48,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;-webkit
 .case-row.stopped{background:#000000;border-bottom-color:transparent;margin:3px 0}
 .case-row.stopped .num,.case-row.stopped .light-picker,.case-row.stopped .lights-wrap,.case-row.stopped .case-dt,.case-row.stopped .notes{visibility:hidden;pointer-events:none}
 .building{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0}.building-head{display:flex;gap:8px;align-items:center}.building-head input{flex:1;min-width:0}.floor{margin-top:12px}.floor-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
-.units{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.unit{border-radius:9px;min-height:42px;background:#edf1f5;color:#46576a;font-size:13px;font-weight:750;border:2px solid transparent}.unit.r{background:var(--red);color:white}.unit.y{background:var(--yellow);color:#4b3b00}.unit.g{background:var(--green);color:white}.unit:active{transform:scale(.97)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.unit{display:block;width:100%;border-radius:9px;min-height:42px;background:#edf1f5;color:#46576a;font-size:13px;font-weight:750;border:2px solid transparent}.unit.r{background:var(--red);color:white}.unit.y{background:var(--yellow);color:#4b3b00}.unit.g{background:var(--green);color:white}.unit:active{transform:scale(.97)}
 .hidden{display:none!important}.back{display:inline-flex;align-items:center;gap:6px;color:white;background:#ffffff20;padding:8px 11px;border-radius:10px;font-weight:650;white-space:nowrap}
 .note{background:#fff8e8;color:#785b00;padding:11px;border-radius:10px;font-size:12px;line-height:1.45}
 .footer{font-size:11px;color:var(--muted);text-align:center;margin:20px 0}
@@ -69,9 +70,9 @@ input[type=time],input[type=date]{font-variant-numeric:tabular-nums}
     <div class="section-title"><h2>I tuoi 8 territori</h2><span class="muted" id="savedStateRoot">Salvataggio sul dispositivo</span></div>
     <div class="territories" id="territoryList"></div>
     <div class="panel">
-      <h3>Backup dei dati</h3>
+      <h3>Backup e gestione</h3>
       <p class="muted">I dati restano sul telefono. Esporta una copia di sicurezza ogni tanto, così puoi recuperarli se cambi dispositivo o cancelli i dati del browser.</p>
-      <div class="toolbar"><button class="btn" id="exportBtn">Esporta backup</button><button class="btn light" id="importBtn">Importa backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+      <div class="toolbar"><button class="btn" id="exportBtn">Esporta backup</button><button class="btn light" id="importBtn">Importa backup</button><button class="btn danger" id="resetAllBtn">Azzera tutto</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
     </div>
     <div class="note">Per tutelare la privacy, evita di inserire nomi, numeri di telefono o informazioni personali non necessarie. Il salvataggio è locale e non sincronizza i dati con altri dispositivi.</div>
   </section>
@@ -83,15 +84,31 @@ input[type=time],input[type=date]{font-variant-numeric:tabular-nums}
       <div class="card yellow"><span>GIALLO</span><b id="totalY">0</b></div>
       <div class="card green"><span>VERDE</span><b id="totalG">0</b></div>
     </div>
-    <div class="section-title"><h2>I tuoi blocchi</h2><span class="muted">Tocca per aprire</span></div>
+    <div class="section-title">
+      <div><h2>I tuoi blocchi</h2><span class="muted">Tocca per aprire</span></div>
+      <button class="btn light sm" id="resetBlocksBtn">Azzera</button>
+    </div>
     <div class="blocks" id="blocks"></div>
   </section>
 
   <section id="detail" class="hidden">
     <div class="section-title"><h2 id="blockTitle">Blocco 1</h2><span class="muted" id="blockCount"></span></div>
     <div class="tabs"><button class="tab active" data-tab="case" aria-label="Case">C</button><button class="tab" data-tab="building" aria-label="Palazzi interni">P</button></div>
-    <div id="casePanel" class="panel"><div class="section-title"><h3>Esito delle visite</h3><span class="muted">150 righe disponibili</span></div><div id="caseList"></div></div>
-    <div id="buildingPanel" class="panel hidden"><div class="section-title"><h3>Palazzi e citofoni</h3><span class="muted">10 palazzi · 45 interni</span></div><div id="buildingList"></div><button class="btn light" id="addBuilding">+ Aggiungi palazzo</button></div>
+    <div id="casePanel" class="panel">
+      <div class="section-title">
+        <div><h3>Esito delle visite</h3><span class="muted">150 righe disponibili</span></div>
+        <button class="btn light sm" id="resetCasesBtn">Azzera</button>
+      </div>
+      <div id="caseList"></div>
+    </div>
+    <div id="buildingPanel" class="panel hidden">
+      <div class="section-title">
+        <div><h3>Palazzi e citofoni</h3><span class="muted">10 palazzi · 45 caselle</span></div>
+        <button class="btn light sm" id="resetBuildingsBtn">Azzera</button>
+      </div>
+      <div id="buildingList"></div>
+      <button class="btn light" id="addBuilding">+ Aggiungi palazzo</button>
+    </div>
   </section>
 
   <div class="footer">Territorio · dati salvati localmente sul dispositivo</div>
@@ -109,6 +126,29 @@ const colors=['r','y','g'];
 const labels={r:'ROSSO',y:'GIALLO',g:'VERDE'};
 
 function pad2(n){return String(n).padStart(2,'0')}
+
+function bindConfirmReset(btn,action){
+  const origText=btn.textContent;
+  const origClass=btn.className;
+  let timer=null;
+  btn.resetState=()=>{
+    clearTimeout(timer);
+    btn.dataset.confirming='';
+    btn.textContent=origText;
+    btn.className=origClass;
+  };
+  btn.onclick=()=>{
+    if(btn.dataset.confirming==='1'){
+      btn.resetState();
+      action();
+      return;
+    }
+    btn.dataset.confirming='1';
+    btn.textContent='Confermi?';
+    btn.className=origClass.replace(/\b(light|danger)\b/g,'').trim()+' confirming';
+    timer=setTimeout(()=>btn.resetState(),4000);
+  };
+}
 
 const blankCase=()=>({lightCount:1,lights:Array(MAX_LIGHTS).fill(''),date:'',time:'',note:'',stop:false});
 const blankBuilding=(i)=>({name:'Palazzo '+(i+1),units:Array(UNIT_COUNT).fill('')});
@@ -254,6 +294,7 @@ function updateHeader(){
 
 function showView(view){
   currentView=view;
+  [resetAllBtn,resetBlocksBtn,resetCasesBtn,resetBuildingsBtn].forEach(b=>{if(b.resetState)b.resetState()});
   territoriesView.classList.toggle('hidden',view!=='territories');
   home.classList.toggle('hidden',view!=='home');
   detail.classList.toggle('hidden',view!=='detail');
@@ -283,12 +324,25 @@ function renderTerritories(){
 
     main.append(inp,mini);
 
+    const actions=document.createElement('div');
+    actions.className='territory-actions';
+
+    const resetBtn=document.createElement('button');
+    resetBtn.className='btn light sm';
+    resetBtn.textContent='Azzera';
+    bindConfirmReset(resetBtn,()=>{
+      data.territories[i]=blankTerritory(i);
+      save();
+      renderTerritories();
+    });
+
     const openBtn=document.createElement('button');
-    openBtn.className='btn';
+    openBtn.className='btn sm';
     openBtn.textContent='Entra →';
     openBtn.onclick=()=>openTerritory(i);
 
-    card.append(main,openBtn);
+    actions.append(resetBtn,openBtn);
+    card.append(main,actions);
     territoryList.append(card);
   });
 }
@@ -547,7 +601,7 @@ function renderDetail(){
   });
 
   buildingList.innerHTML='';
-  b.buildings.forEach((building)=>{
+  b.buildings.forEach((building,bi)=>{
     const box=document.createElement('div');
     box.className='building';
 
@@ -561,7 +615,7 @@ function renderDetail(){
     inp.oninput=()=>{building.name=inp.value;save()};
 
     const del=document.createElement('button');
-    del.className='btn light';
+    del.className='btn light sm';
     del.textContent='Azzera';
 
     head.append(inp,del);
@@ -569,7 +623,7 @@ function renderDetail(){
 
     const floor=document.createElement('div');
     floor.className='floor';
-    floor.innerHTML='<div class="floor-label">INTERNI · 45 in fila da 3 (tocca per cambiare colore)</div>';
+    floor.innerHTML='<div class="floor-label">INTERNI · 45 caselle in fila da 3 (tocca per cambiare colore)</div>';
 
     const grid=document.createElement('div');
     grid.className='units';
@@ -578,7 +632,8 @@ function renderDetail(){
     building.units.forEach((s,ui)=>{
       const bt=document.createElement('button');
       bt.className='unit '+(s||'');
-      bt.textContent=ui+1;
+      bt.textContent='';
+      bt.setAttribute('aria-label','Casella '+(ui+1));
       bt.title=s?labels[s]:'Non selezionato';
       bt.onclick=()=>{
         const idx=colors.indexOf(building.units[ui]);
@@ -593,17 +648,17 @@ function renderDetail(){
       grid.append(bt);
     });
 
-    del.onclick=()=>{
-      if(confirm('Azzero i colori degli interni di questo palazzo?')){
-        building.units.fill('');
-        save();
-        unitBtns.forEach(bt=>{
-          bt.className='unit ';
-          bt.title='Non selezionato';
-        });
-        updateBlockCount();
-      }
-    };
+    bindConfirmReset(del,()=>{
+      building.name='Palazzo '+(bi+1);
+      building.units.fill('');
+      inp.value=building.name;
+      save();
+      unitBtns.forEach(bt=>{
+        bt.className='unit ';
+        bt.title='Non selezionato';
+      });
+      updateBlockCount();
+    });
 
     floor.append(grid);
     box.append(floor);
@@ -616,6 +671,32 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   casePanel.classList.toggle('hidden',t.dataset.tab!=='case');
   buildingPanel.classList.toggle('hidden',t.dataset.tab!=='building');
   if(t.dataset.tab==='case')resizeNotes();
+});
+
+bindConfirmReset(resetAllBtn,()=>{
+  data=blankData();
+  save();
+  renderTerritories();
+});
+
+bindConfirmReset(resetBlocksBtn,()=>{
+  data.territories[activeTerritory].blocks=Array.from({length:BLOCK_COUNT},blankBlock);
+  save();
+  renderHome();
+});
+
+bindConfirmReset(resetCasesBtn,()=>{
+  const b=data.territories[activeTerritory].blocks[activeBlock];
+  b.cases=Array.from({length:CASE_COUNT},blankCase);
+  save();
+  renderDetail();
+});
+
+bindConfirmReset(resetBuildingsBtn,()=>{
+  const b=data.territories[activeTerritory].blocks[activeBlock];
+  b.buildings=Array.from({length:BUILDING_COUNT},(_,bi)=>blankBuilding(bi));
+  save();
+  renderDetail();
 });
 
 backBtn.onclick=()=>{
