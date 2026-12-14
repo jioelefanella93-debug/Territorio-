@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24415f"><meta name="description" content="Gestione di T, B, Strada, Presentazioni, Visite, Obiettivi e Componenti">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Territorio">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Territorio</title>
+<style>
+:root{--navy:#24415f;--blue:#eaf2fa;--bg:#f4f7fb;--ink:#243447;--muted:#718096;--line:#dce4ed;--red:#d95757;--yellow:#efc64b;--green:#3c9b72;--black:#18181b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #142c4422}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:auto}h1{font-size:21px;margin:0}header small{opacity:.8;display:block;margin-top:2px}
+main{max-width:900px;margin:auto;padding:16px 12px 90px 32px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0 18px}.summary-one{margin:4px 0 10px}
+.territory-due{width:100%;background:#f8fafd;border:1px solid #e5ecf4;border-radius:11px;padding:9px 10px;margin-top:10px;cursor:default}
+.due-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}.due-label{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+.due-today{margin-left:auto;padding:4px 9px;border-radius:7px;font-size:11.5px;font-weight:700;background:var(--blue);color:var(--navy);border:1px solid #c7d9ec}.due-today:active{transform:scale(.97)}
+.territory-due input[type=date]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;color:var(--ink);font-size:13.5px;min-width:0}
+.due-sub-label{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:8px 0 5px}
+.due-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.due-calc-date{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--navy);font-weight:750;font-size:13.5px;font-variant-numeric:tabular-nums;text-align:center}
+.due-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap;background:#eef2f6;color:#5a6978}
+.due-badge.ok{background:var(--blue);color:var(--navy)}.due-badge.warn{background:#fff4d4;color:#785b00}.due-badge.late{background:#fbe7e7;color:#9e3030}
+.side-handles{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:5px}
+.side-handle{color:#fff;padding:8px 5px;border-radius:0 11px 11px 0;box-shadow:2px 3px 12px #10243e40;font-size:10.5px;font-weight:800;letter-spacing:.04em;writing-mode:vertical-rl;text-orientation:mixed}
+.side-handle span{display:inline-block;transform:rotate(180deg)}
+.side-handle.jw{background:#3a5c96}.side-handle.pres{background:#6b46a3}.side-handle.visite{background:#2d7a56}.side-handle.obiettivi{background:#b85d19}.side-handle.componenti{background:#18708a}
+.side-backdrop{position:fixed;inset:0;background:#0e1d2e66;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s ease}.side-backdrop.open{opacity:1;pointer-events:auto}
+.side-drawer{position:fixed;top:0;bottom:0;left:0;width:min(82vw,310px);background:#f4f7fb;z-index:41;box-shadow:4px 0 24px #0e1e3038;transform:translateX(-100%);transition:transform .22s ease;display:flex;flex-direction:column}
+.side-drawer.wide{width:min(92vw,420px)}.side-drawer.open{transform:translateX(0)}
+.drawer-head{background:#3a5c96;color:white;padding:15px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-drawer.pres-theme .drawer-head{background:#6b46a3}.side-drawer.visite-theme .drawer-head{background:#2d7a56}.side-drawer.obiettivi-theme .drawer-head{background:#b85d19}.side-drawer.comp-theme .drawer-head{background:#18708a}
+.drawer-head strong{font-size:17px;letter-spacing:.02em}.drawer-head-actions{display:flex;align-items:center;gap:6px}
+.drawer-btn{background:#ffffff24;color:white;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:800}.drawer-btn.confirming{background:#c53030;color:#fff}
+.drawer-body{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+.jw-drawer-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:11px;background:white;border:1px solid #d5e1f4;color:#24415f;font-size:14px;font-weight:700;text-decoration:none}
+.jw-drawer-link:active{transform:scale(.98);background:#e4ecf9}.jw-drawer-link span:last-child{font-size:15px;opacity:.7}
+.pres-top-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:12px;background:#f3ecfc;border:1.5px solid #cdb6ec;color:#543485;font-size:14.5px;font-weight:800;text-decoration:none}
+.pres-top-link:active{transform:scale(.98)}
+.pres-intro{font-size:12px;color:var(--muted);margin:0 2px;line-height:1.35}
+.pres-add-cat{width:100%;padding:12px;border-radius:13px;background:#fff;border:1.5px dashed #c4d0de;color:var(--navy);font-size:13.5px;font-weight:800;text-align:center}
+.pres-add-cat:active{transform:scale(.99);background:#f8fafc}
+.pres-add-prop{width:100%;padding:11px;border-radius:11px;background:#fff;border:1.5px dashed #c4d0de;color:var(--navy);font-size:13px;font-weight:800;text-align:center}
+.pres-add-prop:active{transform:scale(.99);background:#f8fafc}
+.goal-prompt{font-size:14.5px;font-weight:800;color:#934810;padding:4px 2px;margin:0}
+.goal-card{background:#fff;border:1.5px solid #f0cfb4;border-left:5px solid #b85d19;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px #18334c08}
+.goal-head{display:flex;align-items:center;gap:6px}.goal-inp{flex:1;min-width:0;border:1px solid #f0cfb4;border-radius:8px;padding:7px 9px;background:#fffaf5;color:#7a3b0c;font-weight:750;font-size:14px}
+.goal-notes{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fbfcfe;color:var(--ink);font-size:13px;line-height:1.4;min-height:48px;max-height:200px;resize:vertical;overflow-y:auto}
+.stats-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.pie-card{background:white;border:1.5px solid #c3e0ea;border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 6px #18334c08}
+.pie-title{font-size:12px;font-weight:800;color:#18708a;text-transform:uppercase;letter-spacing:.03em;text-align:center}
+.pie-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.pie-circle{width:104px;height:104px;border-radius:50%;position:relative;flex-shrink:0;background:#e2e8f0}
+.pie-hole{position:absolute;inset:21px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pie-hole b{font-size:17px;color:var(--navy);line-height:1.1}.pie-hole span{font-size:9px;font-weight:750;color:var(--muted);text-transform:uppercase}
+.pie-legend{flex:1;min-width:155px;display:flex;flex-direction:column;gap:4px;max-height:140px;overflow-y:auto}
+.pie-leg-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.pie-leg-left{display:flex;align-items:center;gap:6px;min-width:0}.pie-leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.pie-leg-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:650}.pie-leg-val{font-weight:800;color:var(--navy);white-space:nowrap}
+.comp-box{background:white;border:1px solid var(--line);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.comp-row-add{display:flex;gap:6px;flex-wrap:wrap}.comp-inp{flex:1;min-width:130px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fbfcfe;color:var(--ink);font-size:13px}
+.comp-sel{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fbfcfe;color:var(--ink);font-size:12.5px;font-weight:750}
+.comp-add-btn{background:#18708a;color:white;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:750;white-space:nowrap}
+.comp-group-hdr{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;margin-top:4px;width:100%;text-align:left}
+.comp-group-hdr.bro{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.comp-group-hdr.sis{background:#fce7f3;color:#9d174d;border:1px solid #f9a8d4}
+.comp-list{display:flex;flex-direction:column;gap:7px}
+.comp-item{border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.comp-item.bro{background:#eff6ff;border:1.5px solid #bfdbfe;border-left:5px solid #2563eb}
+.comp-item.sis{background:#fdf2f8;border:1.5px solid #fbcfe8;border-left:5px solid #db2777}
+.comp-item-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.comp-name-inp{flex:1;min-width:110px;border:1px solid rgba(0,0,0,.12);border-radius:7px;padding:5px 7px;background:rgba(255,255,255,.85);font-weight:750;font-size:13px}
+.comp-item.bro .comp-name-inp{color:#1e3a8a}.comp-item.sis .comp-name-inp{color:#831843}
+.gs-btn{padding:4px 8px;border-radius:7px;font-size:11px;font-weight:900;letter-spacing:.03em;background:#e2e8f0;color:#64748b;border:1px solid #cbd5e1;opacity:.45;transition:all .15s ease}
+.gs-btn.on{background:var(--yellow);color:#5c4300;border-color:#d4a722;opacity:1;box-shadow:0 1px 4px #d4a72244}
+.comp-count{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.comp-item.bro .comp-count{background:#dbeafe;color:#1e40af}.comp-item.sis .comp-count{background:#fce7f3;color:#9d174d}
+.comp-swap-btn{padding:4px 7px;border-radius:6px;font-size:11px;font-weight:800;background:#fff;border:1px solid rgba(0,0,0,.15);color:#475569}
+.comp-out-btn{padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:800;color:white;white-space:nowrap}
+.comp-item.bro .comp-out-btn{background:#2563eb}.comp-item.sis .comp-out-btn{background:#db2777}
+.comp-outings{display:flex;flex-direction:column;gap:5px;padding-top:5px;border-top:1px dashed rgba(0,0,0,.12)}
+.outing-mini{background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.09);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.outing-row1{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}
+.outing-row2{display:grid;grid-template-columns:auto 1fr 82px auto;gap:4px;align-items:center}
+.outing-mini input{width:100%;border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:4px 5px;background:white;font-size:11.5px;color:var(--ink);min-width:0}
+.outing-day-tag{font-size:10.5px;font-weight:800;color:#475569;background:#e2e8f0;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.outing-slot-tag{font-size:10px;font-weight:800;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.outing-slot-tag.m{background:#fef3c7;color:#92400e}.outing-slot-tag.a{background:#cffafe;color:#155e75}.outing-slot-tag.o{background:#e2e8f0;color:#475569}
+.pres-cat{background:var(--p-bg,white);border:1.5px solid var(--p-border,var(--line));border-left:5px solid var(--p-accent,var(--navy));border-radius:13px;padding:10px;box-shadow:0 2px 6px #18334c08}
+.pres-cat-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.pres-color-dot{width:22px;height:22px;border-radius:50%;background:var(--p-accent,var(--navy));border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex-shrink:0}
+.pres-cat-label{flex:1;min-width:80px;font-weight:750;font-size:14px;color:var(--p-accent,var(--navy));padding:4px 2px;word-break:break-word;line-height:1.25}
+.pres-cat-inp{flex:1;min-width:80px;border:1px solid var(--p-border,#e2e8f0);border-radius:8px;padding:6px 8px;font-weight:750;font-size:14px;color:var(--p-accent,var(--navy));background:#fff}
+.pres-cat-actions{display:flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0}
+.pres-toggle{padding:5px 10px;border-radius:9px;font-size:12px;font-weight:750;background:var(--p-accent,var(--navy));color:#fff;white-space:nowrap}
+.pres-cat-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--p-border,#edf1f5);display:flex;flex-direction:column;gap:10px}
+.pres-prop{background:#fff;border:1px solid var(--p-border,#dfe7f2);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.visite-card{background:#fff;border:1.5px solid #bfe0cf;border-left:5px solid #2d7a56;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 6px #18334c08}
+.visite-card .pres-prop-label,.visite-card .pres-prop-title,.visite-card .pres-read-field span,.visite-card .pres-field-top label,.visit-squares-lbl{color:#216b4c}
+.visite-card .pres-prop-title{background:#edf8f2;border-color:#bfe0cf}
+.visit-loc-badge{font-size:12px;font-weight:800;color:#1b5e3f;background:#e1f3eb;border:1px solid #b3dfca;border-radius:8px;padding:6px 9px;word-break:break-word}
+.visit-loc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.visit-loc-col{display:flex;flex-direction:column;gap:3px;min-width:0}.visit-loc-col label{font-size:10px;font-weight:800;color:#216b4c;text-transform:uppercase}
+.visit-loc-col input{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:#fbfcfe;color:var(--ink);font-size:12px;min-width:0}
+.visit-squares-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f4fbf7;border:1px solid #d5ece0;border-radius:8px;padding:6px 9px}
+.visit-squares-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.visit-squares{display:flex;gap:6px}
+.visit-sq{width:26px;height:26px;border-radius:6px;background:#fff;border:1.5px solid #b9cfc3;padding:0}.visit-sq.g{background:var(--green);border-color:#226646}.visit-sq.r{background:var(--red);border-color:#a52d2d}
+.visit-dt-box{display:flex;flex-direction:column;gap:6px;background:#f4fbf7;border:1px solid #d5ece0;border-radius:9px;padding:7px}
+.visit-dt-head{display:flex;align-items:center;gap:5px}.visit-dt-lbl{font-size:11px;font-weight:800;color:#216b4c;text-transform:uppercase}
+.visit-dt-now{margin-left:auto;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:700;background:#e1f3eb;color:#1b5e3f;border:1px solid #b3dfca}
+.visit-dt-pickers{display:grid;grid-template-columns:1fr 96px;gap:6px}.visit-dt-read{font-size:12.5px;font-weight:700;color:#216b4c;background:#edf8f2;border:1px solid #cce6d8;border-radius:8px;padding:6px 9px}
+.visita-flag{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:800;background:#e1f3eb;color:#1b5e3f;border:1px solid #9dd6bc;align-self:flex-start}
+.visita-flag:active{transform:scale(.97)}
+.pres-prop-head{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}.pres-prop-label{flex:1;min-width:80px;font-weight:800;font-size:13.5px;color:var(--p-accent,var(--navy))}
+.pres-prop-title{flex:1;min-width:80px;border:1px solid var(--p-border,#dce4ed);border-radius:7px;padding:5px 8px;font-weight:750;font-size:13px;color:var(--p-accent,var(--navy));background:var(--p-bg,white)}
+.pres-edit-btn{padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800;background:#fff;color:var(--navy);border:1px solid #d5dee8;white-space:nowrap}
+.pres-save-btn{padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800;background:var(--green);color:#fff;border:1px solid var(--green);white-space:nowrap}
+.pres-svuota-btn{padding:4px 8px;border-radius:8px;font-size:11.5px;font-weight:800;background:#eef2f6;color:var(--navy);border:1px solid #d5dee8;white-space:nowrap}
+.pres-read-field{display:flex;flex-direction:column;gap:2px;background:#f9fbfd;border:1px solid #edf1f5;border-radius:8px;padding:7px 9px}
+.pres-read-field span{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--p-accent,var(--navy))}
+.pres-read-field p{margin:0;font-size:13px;line-height:1.4;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.pres-empty{font-size:12px;color:var(--muted);font-style:italic;margin:2px 0}.pres-field{display:flex;flex-direction:column;gap:4px}
+.pres-field-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.pres-field-top label{font-size:11px;font-weight:800;color:var(--p-accent,var(--navy));text-transform:uppercase;letter-spacing:.03em}
+.pres-clear{padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;background:#f4f7fb;color:#5a6978;border:1px solid #d5dee8}
+.pres-field textarea,.visite-card input[type=date],.visite-card input[type=time]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fbfcfe;color:var(--ink);font-size:13px;min-width:0}
+.pres-field textarea{line-height:1.4;min-height:42px;max-height:180px;resize:vertical;overflow-y:auto}
+.card{border-radius:15px;padding:15px 10px;text-align:center;box-shadow:0 2px 8px #18334c0c}.card b{display:block;font-size:26px}.card span{font-size:11px;font-weight:800;letter-spacing:.06em}
+.red{background:#fbe7e7;color:#9e3030}.yellow{background:#fff4d4;color:#785b00}.green{background:#e1f3eb;color:#216b4c}.neutral{background:white;border:1px solid var(--line);color:var(--navy)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px;gap:8px}.section-title h2,.section-title h3{margin:0}.section-title h2{font-size:17px}.muted{color:var(--muted);font-size:12px}
+.territories,.streets{display:grid;gap:10px}.territory-card,.street-card{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;box-shadow:0 2px 8px #18334c08}
+.territory-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.street-card{padding:12px;display:flex;flex-direction:column;align-items:stretch;gap:8px;cursor:default}.street-card.is-done{background:#e1f3eb;border-color:var(--green)}
+.territory-main{flex:1;min-width:120px}
+.card-name-input{width:100%;border:1px solid #e2e8f0;border-radius:9px;padding:7px 10px;font-weight:750;font-size:15.5px;color:var(--navy);background:#fbfcfe;min-width:0}
+.street-card.is-done .card-name-input{background:#f2fbf6;border-color:#9dd6bc;color:#1b5e3f}
+.territory-actions,.street-actions{display:flex;gap:8px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.blocks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.block{position:relative;background:white;border:1px solid var(--line);border-radius:14px;padding:12px 10px;min-height:132px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #18334c08}
+.block.is-done{background:#e1f3eb;border-color:var(--green)}.block-name{width:100%;min-width:0;border:1px solid #e2e8f0;border-radius:7px;padding:5px 7px;font-weight:750;font-size:14.5px;color:var(--navy);background:#fbfcfe}
+.block.is-done .block-name{background:#f2fbf6;border-color:#9dd6bc;color:#1b5e3f}
+.block.add-block{align-items:center;justify-content:center;background:#eef3f9;border:2px dashed #b9c8da;color:var(--navy);font-size:32px;font-weight:700;text-align:center}
+.block-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.block-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mini{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%}.block small,.territory-card small,.street-card small{color:var(--muted);font-size:11px}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;-webkit-appearance:none;appearance:none}
+.btn{background:var(--navy);color:white;border-radius:11px;padding:10px 13px;font-weight:650;white-space:nowrap}.btn.light{background:#e8eef5;color:var(--navy)}.btn.danger{background:#fbe7e7;color:#a52d2d}.btn.confirming{background:#c53030;color:#fff}.btn.sm{padding:8px 11px;font-size:13px}
+.hdr-back{background:#ffffff22;color:#fff;border-radius:11px;padding:8px 13px;font-size:13.5px;font-weight:750;white-space:nowrap}
+.done-btn{background:#e8eef5;color:var(--navy);border:1px solid #d1dce8;border-radius:9px;font-weight:750;white-space:nowrap}.done-btn[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.block .done-btn{width:100%;padding:7px 8px;font-size:12px}.block .enter-btn{width:100%;padding:8px 10px;font-size:13px;border-radius:9px}
+.street-card .done-btn{padding:8px 12px;font-size:13px}.street-card .btn.sm{padding:8px 14px;font-size:13px}
+.done-bar{display:flex;align-items:center;gap:8px;margin:8px 0 12px}.b-flag.done{padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:750;background:#fff;color:var(--navy);border:1px solid #d1dce8}.b-flag.done[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.del-x{padding:4px 8px;border-radius:7px;font-size:11px;font-weight:800;background:#f3e8e8;color:#9e3030;border:1px solid #e7cccc;flex-shrink:0}.del-x.confirming{background:#c53030;color:#fff;border-color:#c53030}
+.panel-box{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 8px #18334c08}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.panel-head h3{margin:0;font-size:16.5px;color:var(--navy)}.panel-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pm-stack{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.add-plus-dashed{width:100%;font-size:18px;font-weight:800;padding:9px 12px;border-radius:11px;background:#f8fafd;color:var(--navy);border:1.5px dashed #b9c8da;display:flex;align-items:center;justify-content:center}
+.sub-minus-dashed{width:100%;font-size:18px;font-weight:800;padding:9px 12px;border-radius:11px;background:#fff8f8;color:#a52d2d;border:1.5px dashed #e2b8b8;display:flex;align-items:center;justify-content:center}
+.tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.tab-btn{padding:11px 12px;border-radius:12px;font-size:14px;font-weight:800;background:#eef2f7;color:var(--navy);text-align:center}
+.tab-btn.active{background:var(--navy);color:#fff}
+.c-rows{display:flex;flex-direction:column;gap:10px}
+.c-row-card{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.c-slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.c-slot-btn{min-width:34px;height:32px;padding:0 8px;border-radius:8px;font-size:13px;font-weight:800;background:#eef2f6;color:var(--navy);border:1px solid #d5dee8;display:inline-flex;align-items:center;justify-content:center}
+.c-slot-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.c-mid{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.c-squares{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+.c-cell{width:46px;height:38px;border-radius:10px;background:#eef2f6;border:1px solid #dce4ed;flex-shrink:0}
+.c-cell:active{transform:scale(.96)}
+.c-cell.st-red{background:var(--red);border-color:#b83c3c}.c-cell.st-yellow{background:var(--yellow);border-color:#cfa228}.c-cell.st-green{background:var(--green);border-color:#267350}
+.dpad{display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,26px);gap:3px;align-items:center;justify-items:center;flex-shrink:0}
+.dpad-btn{width:30px;height:26px;border-radius:7px;background:#f4f7fb;border:1px solid #d5dee8;color:var(--navy);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0}
+.dpad-btn.active{background:var(--black);color:#fff;border-color:var(--black)}
+.dpad-up{grid-column:2;grid-row:1}.dpad-left{grid-column:1;grid-row:2}.dpad-right{grid-column:3;grid-row:2}.dpad-down{grid-column:2;grid-row:3}
+.c-note{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfe;color:var(--ink);font-size:13.5px;min-height:54px;resize:vertical}
+.p-cards{display:flex;flex-direction:column;gap:12px}
+.p-card{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff;display:flex;flex-direction:column;gap:9px}
+.p-head{display:flex;align-items:center;gap:8px}
+.p-name-inp{flex:1;min-width:90px;border:1px solid #e2e8f0;border-radius:9px;padding:7px 10px;font-weight:750;font-size:15px;color:var(--navy);background:#fbfcfe}
+.p-sub{font-size:12px;font-weight:750;color:#4a5a6d;margin:0}
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.p-cell{height:38px;border-radius:9px;background:#eef2f6;border:1px solid #e2e8f0;padding:0}
+.p-cell:active{transform:scale(.97)}
+.p-cell.st-red{background:var(--red);border-color:#b83c3c}
+.p-cell.st-yellow{background:var(--yellow);border-color:#cfa228}
+.p-cell.st-green{background:var(--green);border-color:#267350}
+.top-rgv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.foot-note{text-align:center;color:var(--muted);font-size:12px;margin:16px 0 4px}
+.backup-bar{margin-top:18px;padding:12px;background:white;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.backup-bar small{color:var(--muted);font-size:12px}
+.backup-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty-box{background:white;border:1.5px dashed #cbd5e1;border-radius:14px;padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px}
+.dot.red{background:var(--red)}.dot.yellow{background:var(--yellow)}.dot.green{background:var(--green)}.dot.black{background:var(--black)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1 id="hdrTitle">Territorio</h1>
+      <small id="hdrSub">Gestione T · B · Strada · Visite · Componenti</small>
+    </div>
+    <div id="hdrRight"></div>
+  </div>
+</header>
+
+<div class="side-handles" aria-label="Menu laterali">
+  <button class="side-handle jw" data-drawer="jw"><span>JW.org</span></button>
+  <button class="side-handle pres" data-drawer="pres"><span>Presentazione</span></button>
+  <button class="side-handle visite" data-drawer="visite"><span>Visite</span></button>
+  <button class="side-handle obiettivi" data-drawer="obiettivi"><span>Obiettivi</span></button>
+  <button class="side-handle componenti" data-drawer="componenti"><span>Componenti</span></button>
+</div>
+
+<div class="side-backdrop" id="sideBackdrop"></div>
+<aside class="side-drawer" id="sideDrawer" aria-hidden="true"></aside>
+
+<main id="main"></main>
+<input type="file" id="importInput" accept=".json,application/json" style="display:none">
+
+<script>
+(() => {
+  const STORAGE_KEY = 'territorio_pwa_v1';
+  const PRES_THEMES = [
+    { accent:'#6b46a3', bg:'#faf7ff', border:'#d8c7f2' },
+    { accent:'#18708a', bg:'#f1fafd', border:'#bce0ec' },
+    { accent:'#244b9b', bg:'#f2f6ff', border:'#c3d4f5' },
+    { accent:'#a62e4d', bg:'#fdf2f5', border:'#efc2ce' },
+    { accent:'#2d7a56', bg:'#f2fbf6', border:'#bce2cf' },
+    { accent:'#a65a12', bg:'#fff8ef', border:'#f0cfb0' },
+    { accent:'#166b6b', bg:'#f1faf9', border:'#b8dfdd' }
+  ];
+  const PIE_BRO_COLORS = ['#2563eb','#0891b2','#4f46e5','#0284c7','#059669','#7c3aed','#1d4ed8','#0d9488'];
+  const PIE_SIS_COLORS = ['#db2777','#e11d48','#c026d3','#9333ea','#f59e0b','#ec4899','#be185d','#a855f7'];
+  const CELL_STATES = ['none','red','yellow','green'];
+  const DAYS_IT = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+
+  const INITIAL_COMPONENTS = [
+    ['Gianni Accossu','bro'],
+    ['Marino Anna','sis'],
+    ['Eleonora Arangino','sis'],
+    ['Luisella Atzeni','sis'],
+    ['Maria Bevilacqua','sis'],
+    ['Adelaide Caddeo','sis'],
+    ['Nicola Caddeo','bro'],
+    ['Marisa Cherchi','sis'],
+    ['Gian Paolo Concas','bro'],
+    ['Giovanna Concas','sis'],
+    ['Laura Cossu','sis'],
+    ['Maria Teresa Diana','sis'],
+    ['Biljiana Fanella','sis'],
+    ['Jioele Fanella','bro'],
+    ['Alessia Floris','sis'],
+    ['Barbara Floris','sis'],
+    ['Chiara Floris','sis'],
+    ['Gianluca Floris','bro'],
+    ['Angela Frongia','sis'],
+    ['Annalisa Isu','sis'],
+    ['Biancanella Lampis','sis'],
+    ['Andrea Lecca','bro'],
+    ['Gabriele Lecca','bro'],
+    ['Milena Lecca','sis'],
+    ['Paola Lecca','sis'],
+    ['Pietro Lecca','bro'],
+    ['Sabrina Lecca','sis'],
+    ['Emily Meduri','sis'],
+    ['Giordano Meduri','bro'],
+    ['Marcella Meduri','sis'],
+    ['Gaspare Mendola','bro'],
+    ['Nicolò Mendola','bro'],
+    ['Susanna Mendola','sis'],
+    ['Loredana Olla','sis'],
+    ['Livio Onnis','bro'],
+    ['Veglia Onnis','sis'],
+    ['Iael Pani','sis'],
+    ['Massimo Pani','bro'],
+    ['Susanna Pintus','sis'],
+    ['Silvano Piras','bro'],
+    ['Tamara Piras','sis'],
+    ['Carmela Piu','sis'],
+    ['Roberta Porcu','sis'],
+    ['Roberto Porcu','bro'],
+    ['Antonino Saba','bro'],
+    ['Fabiano Sanna','bro'],
+    ['Simona Sanna','sis'],
+    ['Stefania Sanna','sis'],
+    ['Claudia Scanu','sis'],
+    ['Gina Spiga','sis'],
+    ['Nunzia Spiga','sis'],
+    ['Rina Spiga','sis'],
+    ['Anna Spina','sis'],
+    ['Bruno Spina','bro'],
+    ['Manuela Steri','sis'],
+    ['Bruna Tendas','sis'],
+    ['Chezia Urracci','sis'],
+    ['Giovanni Urracci','bro'],
+    ['Vitalia Urracci','sis'],
+    ['Maria Rosaria Vacca','sis'],
+    ['Annarella Vidili','sis'],
+    ['Manuela Vidili','sis']
+  ];
+
+  const INITIAL_CIRCUMSTANCES = [
+    ['Una persona anziana', 0],
+    ['Un giovane', 1],
+    ['Una persona adulta', 2],
+    ['Una coppia', 3],
+    ['Una famiglia', 4],
+    ['Una persona che non è interessata', 5],
+    ["Una persona di un'altra religione", 6]
+  ];
+
+  const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const nowTimeISO = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  };
+  const addMonthsISO = (iso, months) => {
+    if (!iso) return '';
+    const [y,m,d] = iso.split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const target = new Date(y, m - 1 + months, 1);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(d, lastDay));
+    return `${target.getFullYear()}-${String(target.getMonth()+1).padStart(2,'0')}-${String(target.getDate()).padStart(2,'0')}`;
+  };
+  const diffDaysFromToday = iso => {
+    if (!iso) return null;
+    const [y,m,d] = iso.split('-').map(Number);
+    const t = new Date(); t.setHours(0,0,0,0);
+    const target = new Date(y, m - 1, d);
+    return Math.round((target - t) / 86400000);
+  };
+  const formatDateIT = iso => {
+    if (!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    return (y && m && d) ? `${d}/${m}/${y}` : iso;
+  };
+  const weekdayIT = iso => {
+    if (!iso) return '—';
+    const [y,m,d] = iso.split('-').map(Number);
+    if (!y || !m || !d) return '—';
+    return DAYS_IT[new Date(y, m - 1, d).getDay()];
+  };
+  const getTimeSlot = timeStr => {
+    if (!timeStr || !timeStr.includes(':')) return 'other';
+    const [hh, mm] = timeStr.split(':').map(Number);
+    if (Number.isNaN(hh)) return 'other';
+    const mins = hh * 60 + (mm || 0);
+    if (mins >= 8 * 60 && mins < 14 * 60) return 'morning';
+    if (mins >= 14 * 60 && mins < 21 * 60) return 'afternoon';
+    return 'other';
+  };
+
+  function makeCRow() {
+    return {
+      id: uid(),
+      count: 1,
+      dir: '',
+      slots: ['none','none','none','none','none'],
+      note: ''
+    };
+  }
+
+  function makePCard(num = 1) {
+    return {
+      id: uid(),
+      name: `P ${num}`,
+      cells: Array(45).fill('none')
+    };
+  }
+
+  function makeStreet(num = 1) {
+    return {
+      id: uid(),
+      name: `Strada ${num}`,
+      done: false,
+      tab: 'c',
+      cRows: [makeCRow()],
+      pCards: [makePCard(1)]
+    };
+  }
+
+  function makeBlock(num = 1) {
+    return {
+      id: uid(),
+      name: `B ${num}`,
+      done: false,
+      streets: [makeStreet(1)]
+    };
+  }
+
+  function makeTerritory(num = 1) {
+    return {
+      id: uid(),
+      name: `T ${num}`,
+      assignedDate: todayISO(),
+      blocks: [makeBlock(1)]
+    };
+  }
+
+  function makeVisit(overrides = {}) {
+    return {
+      id: uid(),
+      name: overrides.name || `Visita ${data ? data.visite.length + 1 : 1}`,
+      editing: overrides.editing !== undefined ? overrides.editing : true,
+      tName: overrides.tName || '',
+      bName: overrides.bName || '',
+      sName: overrides.sName || '',
+      squares: Array.isArray(overrides.squares) && overrides.squares.length === 4 ? overrides.squares : [0,0,0,0],
+      date: overrides.date !== undefined ? overrides.date : todayISO(),
+      time: overrides.time !== undefined ? overrides.time : nowTimeISO(),
+      topic: overrides.topic || '',
+      scripture: overrides.scripture || '',
+      notes: overrides.notes || ''
+    };
+  }
+
+  function seedComponents() {
+    return INITIAL_COMPONENTS.map(([name, group]) => ({
+      id: uid(), name, group, gs: false, outings: []
+    }));
+  }
+
+  function makeProposal(num = 1) {
+    return {
+      id: uid(), title: `Proposta ${num}`, editing: false,
+      q: '', scripture: '', next: '', pub: ''
+    };
+  }
+
+  function seedPresCats() {
+    return INITIAL_CIRCUMSTANCES.map(([name, themeIdx]) => ({
+      id: uid(), name, themeIdx, open: false, editingTitle: false, props: [makeProposal(1)]
+    }));
+  }
+
+  function normalizeStreetName(name, si) {
+    const raw = String(name || `Strada ${si + 1}`);
+    return /^Street(\s+\d+)?$/i.test(raw.trim()) ? raw.replace(/Street/i, 'Strada') : raw;
+  }
+
+  function normalizeTerritories(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map((tr, ti) => ({
+      id: tr.id || uid(),
+      name: String(tr.name || `T ${ti + 1}`),
+      assignedDate: tr.assignedDate || '',
+      blocks: Array.isArray(tr.blocks) && tr.blocks.length ? tr.blocks.map((bl, bi) => ({
+        id: bl.id || uid(),
+        name: String(bl.name || `B ${bi + 1}`),
+        done: !!bl.done,
+        streets: Array.isArray(bl.streets) && bl.streets.length ? bl.streets.map((st, si) => ({
+          id: st.id || uid(),
+          name: normalizeStreetName(st.name, si),
+          done: !!st.done,
+          tab: st.tab === 'p' ? 'p' : 'c',
+          cRows: Array.isArray(st.cRows) && st.cRows.length ? st.cRows.map(r => ({
+            id: r.id || uid(),
+            count: Number.isInteger(r.count) ? Math.max(1, Math.min(5, r.count)) : 1,
+            dir: ['up','left','right','down'].includes(r.dir) ? r.dir : '',
+            slots: Array.isArray(r.slots) && r.slots.length === 5 ? r.slots : ['none','none','none','none','none'],
+            note: String(r.note || '')
+          })) : [makeCRow()],
+          pCards: Array.isArray(st.pCards) && st.pCards.length ? st.pCards.map((p, pi) => ({
+            id: p.id || uid(),
+            name: String(p.name || `P ${pi + 1}`),
+            cells: Array.isArray(p.cells) && p.cells.length === 45 ? p.cells : Array(45).fill('none')
+          })) : [makePCard(1)]
+        })) : [makeStreet(1)]
+      })) : [makeBlock(1)]
+    }));
+  }
+
+  function normalizeVisite(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map((v, i) => ({
+      id: v.id || uid(),
+      name: String(v.name || `Visita ${i + 1}`),
+      editing: !!v.editing,
+      tName: String(v.tName || ''),
+      bName: String(v.bName || ''),
+      sName: String(v.sName || ''),
+      squares: Array.isArray(v.squares) ? v.squares.slice(0, 4).concat([0,0,0,0]).slice(0, 4) : [0,0,0,0],
+      date: v.date || '',
+      time: v.time || '',
+      topic: String(v.topic || ''),
+      scripture: String(v.scripture || ''),
+      notes: String(v.notes || '')
+    }));
+  }
+
+  function normalizeComponents(list) {
+    if (!Array.isArray(list) || !list.length) return seedComponents();
+    return list.map(c => ({
+      id: c.id || uid(),
+      name: String(c.name || ''),
+      group: c.group === 'sis' ? 'sis' : 'bro',
+      gs: !!c.gs,
+      outings: Array.isArray(c.outings) ? c.outings : []
+    }));
+  }
+
+  function normalizePresCats(list) {
+    if (!Array.isArray(list) || !list.length) return seedPresCats();
+    if (
+      list.length === 2 &&
+      list[0].name === 'Primo contatto' &&
+      list[1].name === 'Visite ulteriori' &&
+      (!list[1].props || !list[1].props.length)
+    ) {
+      return seedPresCats();
+    }
+    return list.map(c => ({
+      id: c.id || uid(),
+      name: String(c.name || ''),
+      themeIdx: Number.isFinite(c.themeIdx) ? c.themeIdx : 0,
+      open: !!c.open,
+      editingTitle: !!c.editingTitle,
+      props: Array.isArray(c.props) ? c.props.map((pr, idx) => ({
+        id: pr.id || uid(),
+        title: (!pr.title || (pr.title === 'Se risponde...' && !pr.q && !pr.scripture && !pr.next && !pr.pub))
+          ? `Proposta ${idx + 1}` : pr.title,
+        editing: !!pr.editing,
+        q: pr.q || '',
+        scripture: pr.scripture || '',
+        next: pr.next || '',
+        pub: pr.pub || ''
+      })) : []
+    }));
+  }
+
+  function defaultData() {
+    return {
+      territories: [makeTerritory(1)],
+      presCats: seedPresCats(),
+      visite: [],
+      obiettivi: [{ id: uid(), title: 'Completare il territorio assegnato', notes: '' }],
+      components: seedComponents()
+    };
+  }
+
+  let data = loadData();
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData();
+      const parsed = JSON.parse(raw);
+      return {
+        territories: normalizeTerritories(parsed.territories),
+        presCats: normalizePresCats(parsed.presCats),
+        visite: normalizeVisite(parsed.visite),
+        obiettivi: Array.isArray(parsed.obiettivi) ? parsed.obiettivi : [],
+        components: normalizeComponents(parsed.components)
+      };
+    } catch {
+      return defaultData();
+    }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+  }
+
+  let nav = { level: 'home', tId: null, bId: null, sId: null };
+  let activeDrawer = null;
+  let compUI = { broOpen: true, sisOpen: true };
+
+  const mainEl = document.getElementById('main');
+  const hdrTitle = document.getElementById('hdrTitle');
+  const hdrSub = document.getElementById('hdrSub');
+  const hdrRight = document.getElementById('hdrRight');
+  const drawerEl = document.getElementById('sideDrawer');
+  const backdropEl = document.getElementById('sideBackdrop');
+  const importInput = document.getElementById('importInput');
+
+  const getT = (id = nav.tId) => data.territories.find(x => x.id === id);
+  const getB = (t = getT(), id = nav.bId) => t?.blocks.find(x => x.id === id);
+  const getS = (b = getB(), id = nav.sId) => b?.streets.find(x => x.id === id);
+
+  function countRGV(obj, kind) {
+    const c = { red:0, yellow:0, green:0, total:0 };
+    const addState = st => {
+      if (st === 'red') { c.red++; c.total++; }
+      else if (st === 'yellow') { c.yellow++; c.total++; }
+      else if (st === 'green') { c.green++; c.total++; }
+    };
+    const addStreet = st => {
+      (st.cRows || []).forEach(r => {
+        const lim = Math.max(1, Math.min(5, r.count || 1));
+        (r.slots || []).slice(0, lim).forEach(addState);
+      });
+      (st.pCards || []).forEach(p => (p.cells || []).forEach(addState));
+    };
+    const addBlock = bl => (bl.streets || []).forEach(addStreet);
+    const addTerritory = tr => (tr.blocks || []).forEach(addBlock);
+
+    if (kind === 'all') data.territories.forEach(addTerritory);
+    else if (kind === 'territory' && obj) addTerritory(obj);
+    else if (kind === 'block' && obj) addBlock(obj);
+    else if (kind === 'street' && obj) addStreet(obj);
+    return c;
+  }
+
+  function dueInfo(assignedDate) {
+    if (!assignedDate) return { dueStr: '—', text: 'Nessuna data', cls: '' };
+    const dueISO = addMonthsISO(assignedDate, 4);
+    const diff = diffDaysFromToday(dueISO);
+    const dueStr = formatDateIT(dueISO);
+    if (diff === null) return { dueStr:'—', text:'—', cls:'' };
+    if (diff < 0) return { dueStr, text:`Scaduto da ${Math.abs(diff)} gg`, cls:'late' };
+    if (diff === 0) return { dueStr, text:'Scade oggi', cls:'warn' };
+    if (diff <= 20) return { dueStr, text:`Tra ${diff} gg`, cls:'warn' };
+    return { dueStr, text:`Tra ${diff} gg`, cls:'ok' };
+  }
+
+  function renderDots(c) {
+    return `
+      <div class="mini">
+        <span class="dot red"></span><small>${c.red}</small>
+        <span class="dot yellow"></span><small>${c.yellow}</small>
+        <span class="dot green"></span><small>${c.green}</small>
+      </div>`;
+  }
+
+  function renderMain(preserveScroll = false) {
+    const prevY = preserveScroll ? window.scrollY : 0;
+
+    const t = getT();
+    const b = getB(t);
+    const s = getS(b);
+    if (nav.level === 'territory' && !t) nav = { level:'home', tId:null, bId:null, sId:null };
+    if (nav.level === 'block' && (!t || !b)) nav = t ? { level:'territory', tId:t.id, bId:null, sId:null } : { level:'home', tId:null, bId:null, sId:null };
+    if (nav.level === 'street' && (!t || !b || !s)) nav = b ? { level:'block', tId:t.id, bId:b.id, sId:null } : { level:'home', tId:null, bId:null, sId:null };
+
+    if (nav.level === 'home') {
+      hdrTitle.textContent = 'Territorio';
+      hdrSub.textContent = `${data.territories.length} T · ${data.visite.length} visite`;
+      hdrRight.innerHTML = `<button class="hdr-back" data-act="add-t">+ Nuovo T</button>`;
+      mainEl.innerHTML = `
+        <div class="card neutral summary-one"><b>${data.territories.length}</b><span>TOTALE T</span></div>
+        <div class="section-title">
+          <div>
+            <h2>I tuoi T</h2>
+            <span class="muted">Tocca per aprire o + per aggiungere</span>
+          </div>
+          <button class="btn sm" data-act="add-t">+ Aggiungi T</button>
+        </div>
+        <div class="territories">
+          ${data.territories.length ? data.territories.map(tr => {
+            const due = dueInfo(tr.assignedDate);
+            const doneB = (tr.blocks || []).filter(x => x.done).length;
+            return `
+              <div class="territory-card" data-open-t="${esc(tr.id)}">
+                <div class="territory-top">
+                  <div class="territory-main">
+                    <input class="card-name-input" data-edit-t="${esc(tr.id)}" value="${esc(tr.name)}" placeholder="Nome T">
+                    <small>${(tr.blocks||[]).length} B (${doneB} completati)</small>
+                  </div>
+                  <div class="territory-actions">
+                    <button class="btn sm" data-open-t="${esc(tr.id)}">Entra →</button>
+                    <button class="del-x" data-del-t="${esc(tr.id)}">Elimina</button>
+                  </div>
+                </div>
+                <div class="territory-due">
+                  <div class="due-top">
+                    <span class="due-label">Preso il</span>
+                    <button class="due-today" data-due-today="${esc(tr.id)}">Oggi</button>
+                  </div>
+                  <input type="date" data-due-date="${esc(tr.id)}" value="${esc(tr.assignedDate || '')}">
+                  <div class="due-sub-label">Scadenza (4 mesi)</div>
+                  <div class="due-row">
+                    <div class="due-calc-date">${esc(due.dueStr)}</div>
+                    <span class="due-badge ${due.cls}">${esc(due.text)}</span>
+                  </div>
+                </div>
+              </div>`;
+          }).join('') : `<div class="empty-box">Nessun T. Tocca <b>+ Nuovo T</b> per iniziare.</div>`}
+        </div>
+        <div class="backup-bar">
+          <small>Territorio · dati salvati localmente sul dispositivo</small>
+          <div class="backup-actions">
+            <button class="btn light sm" data-act="export">Esporta Backup</button>
+            <button class="btn light sm" data-act="import">Importa Backup</button>
+          </div>
+        </div>`;
+    }
+    else if (nav.level === 'territory') {
+      hdrTitle.textContent = t.name || 'T';
+      hdrSub.textContent = 'Gestione dei B';
+      hdrRight.innerHTML = `<button class="hdr-back" data-nav="home">← T</button>`;
+      const cT = countRGV(t, 'territory');
+      mainEl.innerHTML = `
+        <div class="section-title" style="margin-top:4px">
+          <h2>Riepilogo</h2>
+          <span class="muted">Salvataggio sul dispositivo</span>
+        </div>
+        <div class="card neutral summary-one"><b>${t.blocks.length}</b><span>TOTALE B</span></div>
+        <div class="cards">
+          <div class="card red"><b>${cT.red}</b></div>
+          <div class="card yellow"><b>${cT.yellow}</b></div>
+          <div class="card green"><b>${cT.green}</b></div>
+        </div>
+        <div class="section-title">
+          <div>
+            <h2>I tuoi B</h2>
+            <span class="muted">Tocca per aprire o + per aggiungere</span>
+          </div>
+          <button class="btn light sm" data-act="azzera-b-list">Azzera</button>
+        </div>
+        <div class="blocks">
+          ${t.blocks.map(bl => {
+            const c = countRGV(bl, 'block');
+            return `
+              <div class="block ${bl.done ? 'is-done' : ''}" data-open-b="${esc(bl.id)}">
+                <div>
+                  <div class="block-head">
+                    <input class="block-name" data-edit-b="${esc(bl.id)}" value="${esc(bl.name)}" placeholder="B">
+                    ${t.blocks.length > 1 ? `<button class="del-x" data-del-b="${esc(bl.id)}">✕</button>` : ''}
+                  </div>
+                  ${renderDots(c)}
+                </div>
+                <div class="block-actions">
+                  <button class="done-btn" aria-pressed="${bl.done ? 'true' : 'false'}" data-toggle-b="${esc(bl.id)}">✓ Completato</button>
+                  <button class="btn enter-btn" data-open-b="${esc(bl.id)}">Entra →</button>
+                </div>
+              </div>`;
+          }).join('')}
+          <button class="block add-block" data-act="add-b" title="Aggiungi B">+</button>
+        </div>
+        <p class="foot-note">Territorio · dati salvati localmente sul dispositivo</p>`;
+    }
+    else if (nav.level === 'block') {
+      hdrTitle.textContent = `${t.name} · ${b.name}`;
+      hdrSub.textContent = 'Gestione Strada';
+      hdrRight.innerHTML = `<button class="hdr-back" data-nav="territory">← B</button>`;
+      const cB = countRGV(b, 'block');
+      mainEl.innerHTML = `
+        <div class="top-rgv-row">
+          <div>
+            <h2 style="margin:0;font-size:18px;color:var(--navy)">${esc(b.name)}</h2>
+            ${renderDots(cB)}
+          </div>
+          <button class="btn light sm" data-act="azzera-b-curr">Azzera</button>
+        </div>
+        <div class="done-bar">
+          <button class="b-flag done" aria-pressed="${b.done ? 'true' : 'false'}" data-toggle-b-curr="${esc(b.id)}">✓ Completato</button>
+        </div>
+        <div class="panel-box">
+          <div class="panel-head">
+            <div>
+              <h3>Strada</h3>
+              <small>${b.streets.length} ${b.streets.length === 1 ? 'Strada' : 'Strade'}</small>
+            </div>
+          </div>
+          <div class="streets">
+            ${b.streets.map(st => {
+              const c = countRGV(st, 'street');
+              return `
+                <div class="street-card ${st.done ? 'is-done' : ''}">
+                  <input class="card-name-input" data-edit-s="${esc(st.id)}" value="${esc(st.name)}" placeholder="Strada">
+                  ${renderDots(c)}
+                  <div class="street-actions">
+                    <button class="done-btn" aria-pressed="${st.done ? 'true' : 'false'}" data-toggle-s="${esc(st.id)}">✓ Completato</button>
+                    <button class="btn sm" data-open-s="${esc(st.id)}">Entra →</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="pm-stack">
+            <button class="add-plus-dashed" data-act="add-s" title="Aggiungi Strada">+</button>
+            <button class="sub-minus-dashed" data-act="sub-s" title="Rimuovi ultima Strada">−</button>
+          </div>
+        </div>
+        <p class="foot-note">Territorio · dati salvati localmente sul dispositivo</p>`;
+    }
+    else if (nav.level === 'street') {
+      hdrTitle.textContent = `${t.name} · ${b.name}`;
+      hdrSub.textContent = s.name || 'Strada';
+      hdrRight.innerHTML = `<button class="hdr-back" data-nav="block">← Strada</button>`;
+      const cS = countRGV(s, 'street');
+      const isP = s.tab === 'p';
+      const totalPCells = s.pCards.reduce((sum, p) => sum + (p.cells || []).length, 0);
+
+      mainEl.innerHTML = `
+        <div class="top-rgv-row">
+          <div>
+            <h2 style="margin:0;font-size:18px;color:var(--navy)">${esc(s.name)}</h2>
+          </div>
+          ${renderDots(cS)}
+        </div>
+        <div class="done-bar">
+          <button class="b-flag done" aria-pressed="${s.done ? 'true' : 'false'}" data-toggle-s-curr="${esc(s.id)}">✓ Completato</button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn ${!isP ? 'active' : ''}" data-set-tab="c">C</button>
+          <button class="tab-btn ${isP ? 'active' : ''}" data-set-tab="p">P</button>
+        </div>
+
+        ${!isP ? `
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h3>Riepilogo C</h3>
+                <small>${s.cRows.length} ${s.cRows.length === 1 ? 'riga' : 'righe'}</small>
+              </div>
+              <button class="btn light sm" data-act="azzera-c">Azzera</button>
+            </div>
+            <div class="c-rows">
+              ${s.cRows.map(row => {
+                const cnt = Math.max(1, Math.min(5, row.count || 1));
+                const visibleSlots = (row.slots || []).slice(0, cnt);
+                const hasGreenC = visibleSlots.some(st => st === 'green');
+                return `
+                  <div class="c-row-card">
+                    <div class="c-slots">
+                      ${[1,2,3,4,5].map(num => `
+                        <button class="c-slot-btn ${cnt === num ? 'active' : ''}" data-c-count="${esc(row.id)}:${num}">${num}</button>
+                      `).join('')}
+                      ${s.cRows.length > 1 ? `<button class="del-x" style="margin-left:auto" data-del-crow="${esc(row.id)}">✕</button>` : ''}
+                    </div>
+                    <div class="c-mid">
+                      <div class="c-squares">
+                        ${visibleSlots.map((st, idx) => `
+                          <button class="c-cell ${st !== 'none' ? 'st-'+st : ''}" data-cycle-crow-sq="${esc(row.id)}:${idx}" title="Tocca per cambiare colore"></button>
+                        `).join('')}
+                      </div>
+                      <div class="dpad">
+                        <button class="dpad-btn dpad-up ${row.dir==='up'?'active':''}" data-dpad="${esc(row.id)}:up" title="Su">↑</button>
+                        <button class="dpad-btn dpad-left ${row.dir==='left'?'active':''}" data-dpad="${esc(row.id)}:left" title="Sinistra">←</button>
+                        <button class="dpad-btn dpad-right ${row.dir==='right'?'active':''}" data-dpad="${esc(row.id)}:right" title="Destra">→</button>
+                        <button class="dpad-btn dpad-down ${row.dir==='down'?'active':''}" data-dpad="${esc(row.id)}:down" title="Giù">↓</button>
+                      </div>
+                    </div>
+                    ${hasGreenC ? `<button class="visita-flag" data-new-visit-c="${esc(row.id)}">+ Visita</button>` : ''}
+                    <textarea class="c-note" data-edit-cnote="${esc(row.id)}" placeholder="Note">${esc(row.note || '')}</textarea>
+                  </div>`;
+              }).join('')}
+              <button class="add-plus-dashed" data-act="add-crow" title="Aggiungi riga">+</button>
+            </div>
+          </div>
+        ` : `
+          <div class="panel-box">
+            <div class="panel-head">
+              <div>
+                <h3>Riepilogo P</h3>
+                <small>${s.pCards.length} P · ${totalPCells} caselle</small>
+              </div>
+              <button class="btn light sm" data-act="azzera-p-all">Azzera</button>
+            </div>
+            <div class="p-cards">
+              ${s.pCards.map(p => {
+                const hasGreenP = (p.cells || []).some(st => st === 'green');
+                return `
+                <div class="p-card">
+                  <div class="p-head">
+                    <input class="p-name-inp" data-edit-p="${esc(p.id)}" value="${esc(p.name)}" placeholder="P">
+                    <button class="btn light sm" data-azzera-p="${esc(p.id)}">Azzera</button>
+                  </div>
+                  ${hasGreenP ? `<button class="visita-flag" data-new-visit-p="${esc(p.id)}">+ Visita</button>` : ''}
+                  <p class="p-sub">45 caselle in fila da 3 (tocca per cambiare colore)</p>
+                  <div class="p-grid">
+                    ${(p.cells || []).map((st, idx) => `
+                      <button class="p-cell ${st !== 'none' ? 'st-'+st : ''}" data-cycle-pcell="${esc(p.id)}:${idx}"></button>
+                    `).join('')}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="pm-stack">
+              <button class="add-plus-dashed" data-act="add-pcard" title="Aggiungi P">+</button>
+              ${s.pCards.length > 1 ? `<button class="sub-minus-dashed" data-act="sub-pcard" title="Rimuovi ultimo P">−</button>` : ''}
+            </div>
+          </div>
+        `}
+        <p class="foot-note">Territorio · dati salvati localmente sul dispositivo</p>`;
+    }
+
+    if (preserveScroll) window.scrollTo(0, prevY);
+  }
+
+  function buildPieGradient(slices, total) {
+    if (!total) return 'background:#e2e8f0';
+    let acc = 0;
+    const stops = slices.filter(s => s.val > 0).map(sl => {
+      const start = (acc / total) * 100;
+      acc += sl.val;
+      const end = (acc / total) * 100;
+      return `${sl.color} ${start.toFixed(1)}% ${end.toFixed(1)}%`;
+    });
+    return stops.length ? `background:conic-gradient(${stops.join(',')})` : 'background:#e2e8f0';
+  }
+
+  function renderPieCard(title, centerLabel, slices, total, emptyText) {
+    const style = buildPieGradient(slices, total);
+    return `
+      <div class="pie-card">
+        <div class="pie-title">${esc(title)}</div>
+        <div class="pie-wrap">
+          <div class="pie-circle" style="${style}">
+            <div class="pie-hole"><b>${total}</b><span>${esc(centerLabel)}</span></div>
+          </div>
+          <div class="pie-legend">
+            ${slices.length ? slices.map(sl => `
+              <div class="pie-leg-row">
+                <div class="pie-leg-left">
+                  <span class="pie-leg-dot" style="background:${sl.color}"></span>
+                  <span class="pie-leg-name">${esc(sl.name)}</span>
+                </div>
+                <span class="pie-leg-val">${sl.val}</span>
+              </div>`).join('') : `<p class="pres-empty">${esc(emptyText)}</p>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openDrawer(name) {
+    activeDrawer = name;
+    renderDrawer(false);
+    drawerEl.classList.add('open');
+    backdropEl.classList.add('open');
+    drawerEl.setAttribute('aria-hidden', 'false');
+  }
+  function closeDrawer() {
+    activeDrawer = null;
+    drawerEl.classList.remove('open');
+    backdropEl.classList.remove('open');
+    drawerEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function renderDrawer(preserveScroll = true) {
+    if (!activeDrawer) return;
+    const prevBody = drawerEl.querySelector('.drawer-body');
+    const prevScroll = (preserveScroll && prevBody) ? prevBody.scrollTop : 0;
+
+    drawerEl.className = 'side-drawer open';
+
+    if (activeDrawer === 'jw') {
+      drawerEl.innerHTML = `
+        <div class="drawer-head">
+          <strong>JW.org</strong>
+          <div class="drawer-head-actions">
+            <button class="drawer-btn" data-close-drawer>✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/pace-interiore-serenita/" target="_blank" rel="noopener"><span>Pace</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/famiglia/" target="_blank" rel="noopener"><span>Famiglia</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/ragazzi/" target="_blank" rel="noopener"><span>Ragazzi</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/bambini/" target="_blank" rel="noopener"><span>Bambini</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/fede-in-dio/" target="_blank" rel="noopener"><span>Fede in dio</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/scienza/" target="_blank" rel="noopener"><span>Scienza e bibbia</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/cosa-dice-la-Bibbia/storia/" target="_blank" rel="noopener"><span>Storia e bibbia</span><span>↗</span></a>
+          <a class="jw-drawer-link" href="https://www.jw.org/it/biblioteca-digitale/bibbia/bibbia-per-lo-studio/introduzione/" target="_blank" rel="noopener"><span>Introduzione alla parola di Dio</span><span>↗</span></a>
+        </div>`;
+    }
+    else if (activeDrawer === 'pres') {
+      drawerEl.classList.add('pres-theme');
+      drawerEl.innerHTML = `
+        <div class="drawer-head">
+          <strong>Presentazione</strong>
+          <div class="drawer-head-actions">
+            <button class="drawer-btn" data-act="reset-pres">Ripristina</button>
+            <button class="drawer-btn" data-close-drawer>✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <a class="pres-top-link" href="https://wol.jw.org/it/wol/d/r6/lp-i/1200274606#h=33" target="_blank" rel="noopener">
+            <span>Presentazione</span><span>↗</span>
+          </a>
+          <p class="pres-intro">Circostanze · Se risponde... (tocca Modifica per scrivere e Salva per bloccare)</p>
+          ${data.presCats.length ? data.presCats.map(cat => {
+            const th = PRES_THEMES[cat.themeIdx % PRES_THEMES.length];
+            return `
+              <div class="pres-cat" style="--p-accent:${th.accent};--p-bg:${th.bg};--p-border:${th.border}">
+                <div class="pres-cat-head">
+                  <button type="button" class="pres-color-dot" data-cycle-pcat-col="${esc(cat.id)}" title="Cambia colore"></button>
+                  ${cat.editingTitle
+                    ? `<input class="pres-cat-inp" data-edit-pcat="${esc(cat.id)}" value="${esc(cat.name)}" placeholder="Nome circostanza">`
+                    : `<div class="pres-cat-label">${esc(cat.name || 'Circostanza')}</div>`}
+                  <div class="pres-cat-actions">
+                    <button type="button" class="${cat.editingTitle ? 'pres-save-btn' : 'pres-edit-btn'}" data-toggle-pcat-edit="${esc(cat.id)}">${cat.editingTitle ? 'Salva' : 'Modifica'}</button>
+                    <button type="button" class="pres-toggle" data-toggle-pcat="${esc(cat.id)}">${cat.open ? 'Chiudi ▲' : `Apri (${cat.props.length})`}</button>
+                    <button type="button" class="del-x" data-del-pcat="${esc(cat.id)}">✕</button>
+                  </div>
+                </div>
+                ${cat.open ? `
+                  <div class="pres-cat-body">
+                    ${cat.props.length ? cat.props.map((pr, idx) => {
+                      const hasContent = !!(pr.q || pr.scripture || pr.next || pr.pub);
+                      return `
+                      <div class="pres-prop">
+                        <div class="pres-prop-head">
+                          ${pr.editing
+                            ? `<input class="pres-prop-title" data-edit-prop-t="${esc(cat.id)}:${esc(pr.id)}" value="${esc(pr.title)}" placeholder="Proposta ${idx + 1}">`
+                            : `<div class="pres-prop-label">${esc(pr.title || `Proposta ${idx + 1}`)}</div>`}
+                          <button type="button" class="${pr.editing ? 'pres-save-btn' : 'pres-edit-btn'}" data-toggle-prop-edit="${esc(cat.id)}:${esc(pr.id)}">${pr.editing ? 'Salva' : 'Modifica'}</button>
+                          ${pr.editing ? `<button type="button" class="pres-svuota-btn" data-empty-prop="${esc(cat.id)}:${esc(pr.id)}">Svuota</button>` : ''}
+                          <button type="button" class="del-x" data-del-prop="${esc(cat.id)}:${esc(pr.id)}">✕</button>
+                        </div>
+                        ${pr.editing ? `
+                          <div class="pres-field">
+                            <div class="pres-field-top"><label>Domanda da porre</label><button type="button" class="pres-clear" data-clr-prop="${esc(cat.id)}:${esc(pr.id)}:q">✕</button></div>
+                            <textarea data-edit-prop-f="${esc(cat.id)}:${esc(pr.id)}:q" placeholder="Scrivi la domanda da porre...">${esc(pr.q || '')}</textarea>
+                          </div>
+                          <div class="pres-field">
+                            <div class="pres-field-top"><label>Scrittura</label><button type="button" class="pres-clear" data-clr-prop="${esc(cat.id)}:${esc(pr.id)}:scripture">✕</button></div>
+                            <textarea data-edit-prop-f="${esc(cat.id)}:${esc(pr.id)}:scripture" placeholder="Es. Salmo 37:11 — testo o riferimento...">${esc(pr.scripture || '')}</textarea>
+                          </div>
+                          <div class="pres-field">
+                            <div class="pres-field-top"><label>Domanda in sospeso</label><button type="button" class="pres-clear" data-clr-prop="${esc(cat.id)}:${esc(pr.id)}:next">✕</button></div>
+                            <textarea data-edit-prop-f="${esc(cat.id)}:${esc(pr.id)}:next" placeholder="Scrivi la domanda in sospeso per la prossima volta...">${esc(pr.next || '')}</textarea>
+                          </div>
+                          <div class="pres-field">
+                            <div class="pres-field-top"><label>Pubblicazione</label><button type="button" class="pres-clear" data-clr-prop="${esc(cat.id)}:${esc(pr.id)}:pub">✕</button></div>
+                            <textarea data-edit-prop-f="${esc(cat.id)}:${esc(pr.id)}:pub" placeholder="Es. Opuscolo, volantino, video o libro...">${esc(pr.pub || '')}</textarea>
+                          </div>
+                        ` : `
+                          ${pr.q ? `<div class="pres-read-field"><span>Domanda da porre</span><p>${esc(pr.q)}</p></div>` : ''}
+                          ${pr.scripture ? `<div class="pres-read-field"><span>Scrittura</span><p>${esc(pr.scripture)}</p></div>` : ''}
+                          ${pr.next ? `<div class="pres-read-field"><span>Domanda in sospeso</span><p>${esc(pr.next)}</p></div>` : ''}
+                          ${pr.pub ? `<div class="pres-read-field"><span>Pubblicazione</span><p>${esc(pr.pub)}</p></div>` : ''}
+                          ${!hasContent ? `<p class="pres-empty">Proposta vuota · tocca Modifica per scrivere</p>` : ''}
+                        `}
+                      </div>`;
+                    }).join('') : `<p class="pres-empty">Nessuna proposta in questa circostanza.</p>`}
+                    <button type="button" class="pres-add-prop" data-add-prop="${esc(cat.id)}">+ Aggiungi proposta</button>
+                  </div>` : ''}
+              </div>`;
+          }).join('') : `<div class="empty-box">Nessuna circostanza.</div>`}
+          <button type="button" class="pres-add-cat" data-act="add-pcat">+ Aggiungi circostanza</button>
+        </div>`;
+    }
+    else if (activeDrawer === 'visite') {
+      drawerEl.classList.add('visite-theme', 'wide');
+      drawerEl.innerHTML = `
+        <div class="drawer-head">
+          <strong>Visite</strong>
+          <div class="drawer-head-actions">
+            <button class="drawer-btn" data-act="azzera-visite">Azzera</button>
+            <button class="drawer-btn" data-close-drawer>✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          ${data.visite.length ? data.visite.map((v, idx) => {
+            const locParts = [v.tName, v.bName, v.sName].filter(Boolean);
+            const squares = Array.isArray(v.squares) && v.squares.length === 4 ? v.squares : [0,0,0,0];
+            const hasText = !!(v.topic || v.scripture || v.notes);
+            return `
+              <div class="visite-card">
+                <div class="pres-prop-head">
+                  ${v.editing
+                    ? `<input class="pres-prop-title" data-edit-v="${esc(v.id)}:name" value="${esc(v.name)}" placeholder="Visita ${idx + 1}">`
+                    : `<div class="pres-prop-label">${esc(v.name || `Visita ${idx + 1}`)}</div>`}
+                  <button type="button" class="${v.editing ? 'pres-save-btn' : 'pres-edit-btn'}" data-toggle-v-edit="${esc(v.id)}">${v.editing ? 'Salva' : 'Modifica'}</button>
+                  ${v.editing ? `<button type="button" class="pres-svuota-btn" data-empty-v="${esc(v.id)}">Svuota</button>` : ''}
+                  <button type="button" class="del-x" data-del-v="${esc(v.id)}">✕</button>
+                </div>
+
+                <div class="visit-squares-row">
+                  <span class="visit-squares-lbl">Esiti</span>
+                  <div class="visit-squares">
+                    ${squares.map((sq, sIdx) => `<button type="button" class="visit-sq ${sq===1?'g':sq===2?'r':''}" data-cycle-vsq="${esc(v.id)}:${sIdx}" title="Tocca per cambiare stato"></button>`).join('')}
+                  </div>
+                </div>
+
+                ${v.editing ? `
+                  <div class="visit-loc-grid">
+                    <div class="visit-loc-col"><label>Territorio</label><input data-edit-v="${esc(v.id)}:tName" value="${esc(v.tName||'')}" placeholder="T 1"></div>
+                    <div class="visit-loc-col"><label>Blocco</label><input data-edit-v="${esc(v.id)}:bName" value="${esc(v.bName||'')}" placeholder="B 1"></div>
+                    <div class="visit-loc-col"><label>Strada</label><input data-edit-v="${esc(v.id)}:sName" value="${esc(v.sName||'')}" placeholder="Strada 1"></div>
+                  </div>
+                  <div class="visit-dt-box">
+                    <div class="visit-dt-head">
+                      <span class="visit-dt-lbl">Data e ora</span>
+                      <button type="button" class="visit-dt-now" data-v-now="${esc(v.id)}">⏱ Adesso</button>
+                      <button type="button" class="pres-clear" data-clr-v-dt="${esc(v.id)}">✕</button>
+                    </div>
+                    <div class="visit-dt-pickers">
+                      <input type="date" data-edit-v="${esc(v.id)}:date" value="${esc(v.date||'')}">
+                      <input type="time" data-edit-v="${esc(v.id)}:time" value="${esc(v.time||'')}">
+                    </div>
+                  </div>
+                  <div class="pres-field">
+                    <div class="pres-field-top"><label>Argomento in sospeso</label><button type="button" class="pres-clear" data-clr-v="${esc(v.id)}:topic">✕</button></div>
+                    <textarea data-edit-v="${esc(v.id)}:topic" placeholder="Scrivi l'argomento o la domanda lasciata in sospeso...">${esc(v.topic||'')}</textarea>
+                  </div>
+                  <div class="pres-field">
+                    <div class="pres-field-top"><label>Scrittura</label><button type="button" class="pres-clear" data-clr-v="${esc(v.id)}:scripture">✕</button></div>
+                    <textarea data-edit-v="${esc(v.id)}:scripture" placeholder="Es. Salmo 37:11 — scrittura da leggere...">${esc(v.scripture||'')}</textarea>
+                  </div>
+                  <div class="pres-field">
+                    <div class="pres-field-top"><label>Note</label><button type="button" class="pres-clear" data-clr-v="${esc(v.id)}:notes">✕</button></div>
+                    <textarea data-edit-v="${esc(v.id)}:notes" placeholder="Note utili per la prossima visita...">${esc(v.notes||'')}</textarea>
+                  </div>
+                ` : `
+                  ${locParts.length ? `<div class="visit-loc-badge">📍 ${esc(locParts.join(' · '))}</div>` : ''}
+                  ${(v.date || v.time) ? `<div class="visit-dt-read">🗓 ${formatDateIT(v.date)} ${v.time ? '· ' + esc(v.time) : ''}</div>` : ''}
+                  ${v.topic ? `<div class="pres-read-field"><span>Argomento in sospeso</span><p>${esc(v.topic)}</p></div>` : ''}
+                  ${v.scripture ? `<div class="pres-read-field"><span>Scrittura</span><p>${esc(v.scripture)}</p></div>` : ''}
+                  ${v.notes ? `<div class="pres-read-field"><span>Note</span><p>${esc(v.notes)}</p></div>` : ''}
+                  ${!hasText ? `<p class="pres-empty">Tocca Modifica per scrivere</p>` : ''}
+                `}
+              </div>`;
+          }).join('') : `<div class="empty-box">Nessuna visita salvata.<br>Colora di verde una casella in <b>C</b> o <b>P</b> e premi <b>+ Visita</b>, oppure premi <b>+</b> qui sotto.</div>`}
+          <button type="button" class="pres-add-cat" data-act="add-visit" title="Nuova visita">+</button>
+        </div>`;
+    }
+    else if (activeDrawer === 'obiettivi') {
+      drawerEl.classList.add('obiettivi-theme');
+      drawerEl.innerHTML = `
+        <div class="drawer-head">
+          <strong>Obiettivi</strong>
+          <div class="drawer-head-actions">
+            <button class="drawer-btn" data-act="add-goal">+ Nuovo</button>
+            <button class="drawer-btn" data-close-drawer>✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <p class="goal-prompt">I tuoi traguardi spirituali e di servizio:</p>
+          ${data.obiettivi.length ? data.obiettivi.map(g => `
+            <div class="goal-card">
+              <div class="goal-head">
+                <input class="goal-inp" data-edit-g="${esc(g.id)}:title" value="${esc(g.title)}" placeholder="Titolo obiettivo">
+                <button class="del-x" data-del-g="${esc(g.id)}">✕</button>
+              </div>
+              <textarea class="goal-notes" data-edit-g="${esc(g.id)}:notes" placeholder="Passi pratici, note...">${esc(g.notes || '')}</textarea>
+            </div>`).join('') : `<div class="empty-box">Nessun obiettivo. Tocca <b>+ Nuovo</b> per aggiungerlo.</div>`}
+        </div>`;
+    }
+    else if (activeDrawer === 'componenti') {
+      drawerEl.classList.add('comp-theme', 'wide');
+      const bros = data.components.filter(c => c.group === 'bro').sort((a,b) => a.name.localeCompare(b.name,'it'));
+      const sis = data.components.filter(c => c.group === 'sis').sort((a,b) => a.name.localeCompare(b.name,'it'));
+
+      const broSlices = bros
+        .filter(c => (c.outings||[]).length > 0)
+        .sort((a,b) => b.outings.length - a.outings.length)
+        .map((c, i) => ({ name: c.name, val: c.outings.length, color: PIE_BRO_COLORS[i % PIE_BRO_COLORS.length] }));
+      const totalBro = broSlices.reduce((s, x) => s + x.val, 0);
+
+      const sisSlices = sis
+        .filter(c => (c.outings||[]).length > 0)
+        .sort((a,b) => b.outings.length - a.outings.length)
+        .map((c, i) => ({ name: c.name, val: c.outings.length, color: PIE_SIS_COLORS[i % PIE_SIS_COLORS.length] }));
+      const totalSis = sisSlices.reduce((s, x) => s + x.val, 0);
+
+      let morningCount = 0, afternoonCount = 0, otherCount = 0;
+      data.components.forEach(c => (c.outings||[]).forEach(o => {
+        const slot = getTimeSlot(o.time);
+        if (slot === 'morning') morningCount++;
+        else if (slot === 'afternoon') afternoonCount++;
+        else otherCount++;
+      }));
+      const totalAll = morningCount + afternoonCount + otherCount;
+      const timeSlices = [
+        { name: 'Mattina (8-13)', val: morningCount, color: '#f59e0b' },
+        { name: 'Pomeriggio (14-20)', val: afternoonCount, color: '#0891b2' }
+      ];
+      if (otherCount > 0) timeSlices.push({ name: 'Altro orario', val: otherCount, color: '#94a3b8' });
+
+      const renderOutingRow = (o, cId) => {
+        const slot = getTimeSlot(o.time);
+        const slotCls = slot === 'morning' ? 'm' : slot === 'afternoon' ? 'a' : 'o';
+        const slotTxt = slot === 'morning' ? 'Mattina' : slot === 'afternoon' ? 'Pomeriggio' : 'Altro';
+        return `
+          <div class="outing-mini">
+            <div class="outing-row1">
+              <input data-edit-out="${esc(cId)}:${esc(o.id)}:note" value="${esc(o.note||'')}" placeholder="Territorio / nota uscita...">
+              <button type="button" class="del-x" data-del-out="${esc(cId)}:${esc(o.id)}">✕</button>
+            </div>
+            <div class="outing-row2">
+              <span class="outing-day-tag">${weekdayIT(o.date)}</span>
+              <input type="date" data-edit-out="${esc(cId)}:${esc(o.id)}:date" value="${esc(o.date||'')}">
+              <input type="time" data-edit-out="${esc(cId)}:${esc(o.id)}:time" value="${esc(o.time||'')}">
+              <span class="outing-slot-tag ${slotCls}">${slotTxt}</span>
+            </div>
+          </div>`;
+      };
+
+      const renderCompItem = c => `
+        <div class="comp-item ${c.group}">
+          <div class="comp-item-top">
+            <input class="comp-name-inp" data-edit-comp-name="${esc(c.id)}" value="${esc(c.name)}" placeholder="Nome">
+            <button type="button" class="gs-btn ${c.gs ? 'on' : ''}" aria-pressed="${c.gs ? 'true' : 'false'}" data-toggle-gs="${esc(c.id)}" title="Flag GS">GS</button>
+            <span class="comp-count">${(c.outings||[]).length}</span>
+            <button type="button" class="comp-swap-btn" data-swap-comp="${esc(c.id)}" title="Sposta in ${c.group==='bro'?'Sorelle':'Fratelli'}">${c.group==='bro'?'→ S':'→ F'}</button>
+            <button type="button" class="comp-out-btn" data-add-out="${esc(c.id)}">+ Uscita</button>
+            <button type="button" class="del-x" data-del-comp="${esc(c.id)}">✕</button>
+          </div>
+          ${(c.outings||[]).length ? `
+            <div class="comp-outings">
+              ${c.outings.map(o => renderOutingRow(o, c.id)).join('')}
+            </div>` : ''}
+        </div>`;
+
+      drawerEl.innerHTML = `
+        <div class="drawer-head">
+          <strong>Componenti</strong>
+          <div class="drawer-head-actions">
+            <button class="drawer-btn" data-act="reset-comps">Ripristina</button>
+            <button class="drawer-btn" data-close-drawer>✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <div class="stats-grid">
+            ${renderPieCard('Fratelli', 'Uscite', broSlices, totalBro, 'Nessuna uscita registrata con fratelli.')}
+            ${renderPieCard('Sorelle', 'Uscite', sisSlices, totalSis, 'Nessuna uscita registrata con sorelle.')}
+            ${renderPieCard('Orario', 'Orari', timeSlices.filter(x => x.val > 0 || totalAll === 0), totalAll, 'Nessun orario registrato.')}
+          </div>
+
+          <div class="comp-box">
+            <div class="comp-row-add">
+              <input class="comp-inp" id="newCompName" placeholder="Aggiungi nuovo componente...">
+              <select class="comp-sel" id="newCompGroup">
+                <option value="bro">Fratello</option>
+                <option value="sis">Sorella</option>
+              </select>
+              <button class="comp-add-btn" data-act="add-comp">Aggiungi</button>
+            </div>
+          </div>
+
+          <button type="button" class="comp-group-hdr bro" data-act="toggle-bro-list">
+            <span>Fratelli (${bros.length})</span>
+            <span>${compUI.broOpen ? '▾ Nascondi' : '▸ Apri'}</span>
+          </button>
+          ${compUI.broOpen ? `
+            <div class="comp-list">
+              ${bros.length ? bros.map(renderCompItem).join('') : `<p class="pres-empty">Nessun fratello presente.</p>`}
+            </div>` : ''}
+
+          <button type="button" class="comp-group-hdr sis" data-act="toggle-sis-list">
+            <span>Sorelle (${sis.length})</span>
+            <span>${compUI.sisOpen ? '▾ Nascondi' : '▸ Apri'}</span>
+          </button>
+          ${compUI.sisOpen ? `
+            <div class="comp-list">
+              ${sis.length ? sis.map(renderCompItem).join('') : `<p class="pres-empty">Nessuna sorella presente.</p>`}
+            </div>` : ''}
+        </div>`;
+    }
+
+    if (preserveScroll) {
+      const newBody = drawerEl.querySelector('.drawer-body');
+      if (newBody) newBody.scrollTop = prevScroll;
+    }
+  }
+
+  function confirmAction(btn, callback) {
+    if (btn.classList.contains('confirming')) {
+      callback();
+    } else {
+      btn.classList.add('confirming');
+      const oldText = btn.textContent;
+      btn.textContent = 'Conferma?';
+      setTimeout(() => {
+        if (btn.isConnected && btn.classList.contains('confirming')) {
+          btn.classList.remove('confirming');
+          btn.textContent = oldText;
+        }
+      }, 2800);
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target;
+
+    const handleBtn = t.closest('[data-drawer]');
+    if (handleBtn) return openDrawer(handleBtn.dataset.drawer);
+
+    if (t === backdropEl || t.closest('[data-close-drawer]')) return closeDrawer();
+
+    const navBtn = t.closest('[data-nav]');
+    if (navBtn) {
+      const dest = navBtn.dataset.nav;
+      if (dest === 'home') nav = { level:'home', tId:null, bId:null, sId:null };
+      if (dest === 'territory') nav = { level:'territory', tId:nav.tId, bId:null, sId:null };
+      if (dest === 'block') nav = { level:'block', tId:nav.tId, bId:nav.bId, sId:null };
+      return renderMain();
+    }
+
+    const actBtn = t.closest('[data-act]');
+    if (actBtn) {
+      const act = actBtn.dataset.act;
+      if (act === 'add-t') {
+        data.territories.push(makeTerritory(data.territories.length + 1));
+        save(); return renderMain();
+      }
+      if (act === 'add-b') {
+        const tr = getT(); if (!tr) return;
+        tr.blocks.push(makeBlock(tr.blocks.length + 1));
+        save(); return renderMain(true);
+      }
+      if (act === 'azzera-b-list') {
+        return confirmAction(actBtn, () => {
+          const tr = getT(); if (!tr) return;
+          tr.blocks = [makeBlock(1)];
+          save(); renderMain();
+        });
+      }
+      if (act === 'azzera-b-curr') {
+        return confirmAction(actBtn, () => {
+          const bl = getB(); if (!bl) return;
+          bl.done = false;
+          bl.streets = [makeStreet(1)];
+          save(); renderMain();
+        });
+      }
+      if (act === 'add-s') {
+        const bl = getB(); if (!bl) return;
+        bl.streets.push(makeStreet(bl.streets.length + 1));
+        save(); return renderMain(true);
+      }
+      if (act === 'sub-s') {
+        const bl = getB(); if (!bl || bl.streets.length <= 1) return;
+        return confirmAction(actBtn, () => {
+          bl.streets.pop();
+          save(); renderMain(true);
+        });
+      }
+      if (act === 'azzera-c') {
+        return confirmAction(actBtn, () => {
+          const st = getS(); if (!st) return;
+          st.cRows = [makeCRow()];
+          save(); renderMain(true);
+        });
+      }
+      if (act === 'add-crow') {
+        const st = getS(); if (!st) return;
+        st.cRows.push(makeCRow());
+        save(); return renderMain(true);
+      }
+      if (act === 'azzera-p-all') {
+        return confirmAction(actBtn, () => {
+          const st = getS(); if (!st) return;
+          st.pCards = [makePCard(1)];
+          save(); renderMain(true);
+        });
+      }
+      if (act === 'add-pcard') {
+        const st = getS(); if (!st) return;
+        st.pCards.push(makePCard(st.pCards.length + 1));
+        save(); return renderMain(true);
+      }
+      if (act === 'sub-pcard') {
+        const st = getS(); if (!st || st.pCards.length <= 1) return;
+        return confirmAction(actBtn, () => {
+          st.pCards.pop();
+          save(); renderMain(true);
+        });
+      }
+      if (act === 'add-pcat') {
+        data.presCats.push({
+          id:uid(), name:`Nuova circostanza`, themeIdx:data.presCats.length % PRES_THEMES.length,
+          open:false, editingTitle:true, props:[makeProposal(1)]
+        });
+        save(); return renderDrawer();
+      }
+      if (act === 'reset-pres') {
+        return confirmAction(actBtn, () => {
+          data.presCats = seedPresCats();
+          save(); renderDrawer();
+        });
+      }
+      if (act === 'add-visit') {
+        data.visite.push(makeVisit({ name:`Visita ${data.visite.length + 1}`, editing:true }));
+        save(); return renderDrawer();
+      }
+      if (act === 'azzera-visite') {
+        return confirmAction(actBtn, () => {
+          data.visite = [];
+          save(); renderDrawer();
+        });
+      }
+      if (act === 'add-goal') {
+        data.obiettivi.unshift({ id:uid(), title:'Nuovo obiettivo', notes:'' });
+        save(); return renderDrawer();
+      }
+      if (act === 'add-comp') {
+        const inp = document.getElementById('newCompName');
+        const sel = document.getElementById('newCompGroup');
+        const name = inp?.value.trim();
+        if (!name) return inp?.focus();
+        data.components.push({ id:uid(), name, group:sel.value, gs:false, outings:[] });
+        if (sel.value === 'bro') compUI.broOpen = true;
+        else compUI.sisOpen = true;
+        save(); return renderDrawer();
+      }
+      if (act === 'reset-comps') {
+        return confirmAction(actBtn, () => {
+          data.components = seedComponents();
+          compUI.broOpen = true;
+          compUI.sisOpen = true;
+          save(); renderDrawer();
+        });
+      }
+      if (act === 'toggle-bro-list') { compUI.broOpen = !compUI.broOpen; return renderDrawer(); }
+      if (act === 'toggle-sis-list') { compUI.sisOpen = !compUI.sisOpen; return renderDrawer(); }
+      if (act === 'export') {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `territorio-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return;
+      }
+      if (act === 'import') {
+        importInput.click();
+        return;
+      }
+    }
+
+    if (t.closest('[data-due-today]')) {
+      const id = t.closest('[data-due-today]').dataset.dueToday;
+      const tr = getT(id); if (tr) { tr.assignedDate = todayISO(); save(); renderMain(true); }
+      return;
+    }
+    if (t.closest('[data-del-t]')) {
+      const btn = t.closest('[data-del-t]');
+      return confirmAction(btn, () => {
+        data.territories = data.territories.filter(x => x.id !== btn.dataset.delT);
+        save(); renderMain();
+      });
+    }
+    if (t.closest('[data-del-b]')) {
+      const btn = t.closest('[data-del-b]');
+      return confirmAction(btn, () => {
+        const tr = getT();
+        if (tr && tr.blocks.length > 1) tr.blocks = tr.blocks.filter(x => x.id !== btn.dataset.delB);
+        save(); renderMain(true);
+      });
+    }
+    if (t.closest('[data-toggle-b]')) {
+      const bl = getB(getT(), t.closest('[data-toggle-b]').dataset.toggleB);
+      if (bl) { bl.done = !bl.done; save(); renderMain(true); }
+      return;
+    }
+    if (t.closest('[data-toggle-b-curr]')) {
+      const bl = getB(); if (bl) { bl.done = !bl.done; save(); renderMain(true); }
+      return;
+    }
+    if (t.closest('[data-toggle-s]')) {
+      const st = getS(getB(), t.closest('[data-toggle-s]').dataset.toggleS);
+      if (st) { st.done = !st.done; save(); renderMain(true); }
+      return;
+    }
+    if (t.closest('[data-toggle-s-curr]')) {
+      const st = getS(); if (st) { st.done = !st.done; save(); renderMain(true); }
+      return;
+    }
+
+    if (t.closest('[data-set-tab]')) {
+      const st = getS(); if (!st) return;
+      st.tab = t.closest('[data-set-tab]').dataset.setTab === 'p' ? 'p' : 'c';
+      save(); return renderMain();
+    }
+
+    if (t.closest('[data-c-count]')) {
+      const [rId, numStr] = t.closest('[data-c-count]').dataset.cCount.split(':');
+      const row = getS()?.cRows.find(x => x.id === rId);
+      if (row) { row.count = Number(numStr); save(); renderMain(true); }
+      return;
+    }
+    if (t.closest('[data-cycle-crow-sq]')) {
+      const [rId, idxStr] = t.closest('[data-cycle-crow-sq]').dataset.cycleCrowSq.split(':');
+      const row = getS()?.cRows.find(x => x.id === rId);
+      const idx = Number(idxStr);
+      if (row && idx >= 0 && idx < 5) {
+        row.slots[idx] = CELL_STATES[(CELL_STATES.indexOf(row.slots[idx] || 'none') + 1) % CELL_STATES.length];
+        save(); renderMain(true);
+      }
+      return;
+    }
+    if (t.closest('[data-dpad]')) {
+      const [rId, dir] = t.closest('[data-dpad]').dataset.dpad.split(':');
+      const row = getS()?.cRows.find(x => x.id === rId);
+      if (!row) return;
+      row.dir = (row.dir === dir) ? '' : dir;
+      save(); renderMain(true);
+      return;
+    }
+    if (t.closest('[data-del-crow]')) {
+      const btn = t.closest('[data-del-crow]');
+      const st = getS();
+      if (!st || st.cRows.length <= 1) return;
+      return confirmAction(btn, () => {
+        st.cRows = st.cRows.filter(x => x.id !== btn.dataset.delCrow);
+        save(); renderMain(true);
+      });
+    }
+    if (t.closest('[data-new-visit-c]')) {
+      const tr = getT(), bl = getB(tr), st = getS(bl);
+      const row = st?.cRows.find(x => x.id === t.closest('[data-new-visit-c]').dataset.newVisitC);
+      const lim = Math.max(1, Math.min(5, row?.count || 1));
+      const greenNums = (row?.slots || []).slice(0, lim).map((v, i) => v === 'green' ? (i + 1) : null).filter(Boolean);
+      const preNote = [
+        greenNums.length ? `C · casella ${greenNums.join(', ')}` : 'C',
+        row?.note ? row.note : ''
+      ].filter(Boolean).join(' — ');
+      data.visite.push(makeVisit({
+        name: `Visita ${data.visite.length + 1}`,
+        editing: true,
+        tName: tr?.name || '',
+        bName: bl?.name || '',
+        sName: st?.name || '',
+        notes: preNote
+      }));
+      save();
+      openDrawer('visite');
+      return;
+    }
+
+    if (t.closest('[data-cycle-pcell]')) {
+      const [pId, idxStr] = t.closest('[data-cycle-pcell]').dataset.cyclePcell.split(':');
+      const p = getS()?.pCards.find(x => x.id === pId);
+      const idx = Number(idxStr);
+      if (p && Array.isArray(p.cells) && idx >= 0 && idx < p.cells.length) {
+        p.cells[idx] = CELL_STATES[(CELL_STATES.indexOf(p.cells[idx] || 'none') + 1) % CELL_STATES.length];
+        save(); renderMain(true);
+      }
+      return;
+    }
+    if (t.closest('[data-azzera-p]')) {
+      const btn = t.closest('[data-azzera-p]');
+      return confirmAction(btn, () => {
+        const p = getS()?.pCards.find(x => x.id === btn.dataset.azzeraP);
+        if (p) { p.cells = Array(45).fill('none'); save(); renderMain(true); }
+      });
+    }
+    if (t.closest('[data-new-visit-p]')) {
+      const tr = getT(), bl = getB(tr), st = getS(bl);
+      const p = st?.pCards.find(x => x.id === t.closest('[data-new-visit-p]').dataset.newVisitP);
+      const greenNums = (p?.cells || []).map((v, i) => v === 'green' ? (i + 1) : null).filter(Boolean);
+      data.visite.push(makeVisit({
+        name: `Visita ${data.visite.length + 1}`,
+        editing: true,
+        tName: tr?.name || '',
+        bName: bl?.name || '',
+        sName: st?.name || '',
+        notes: `${p?.name || 'P'}${greenNums.length ? ` · casella ${greenNums.join(', ')}` : ''}`
+      }));
+      save();
+      openDrawer('visite');
+      return;
+    }
+
+    if (!t.closest('button,input,select,textarea,.territory-due')) {
+      const openT = t.closest('[data-open-t]');
+      if (openT) { nav = { level:'territory', tId:openT.dataset.openT, bId:null, sId:null }; return renderMain(); }
+      const openB = t.closest('[data-open-b]');
+      if (openB) { nav = { level:'block', tId:nav.tId, bId:openB.dataset.openB, sId:null }; return renderMain(); }
+      const openS = t.closest('[data-open-s]');
+      if (openS) { nav = { level:'street', tId:nav.tId, bId:nav.bId, sId:openS.dataset.openS }; return renderMain(); }
+    } else {
+      const btnOpenT = t.closest('button[data-open-t]');
+      if (btnOpenT) { nav = { level:'territory', tId:btnOpenT.dataset.openT, bId:null, sId:null }; return renderMain(); }
+      const btnOpenB = t.closest('button[data-open-b]');
+      if (btnOpenB) { nav = { level:'block', tId:nav.tId, bId:btnOpenB.dataset.openB, sId:null }; return renderMain(); }
+      const btnOpenS = t.closest('button[data-open-s]');
+      if (btnOpenS) { nav = { level:'street', tId:nav.tId, bId:nav.bId, sId:btnOpenS.dataset.openS }; return renderMain(); }
+    }
+
+    if (t.closest('[data-cycle-pcat-col]')) {
+      const cat = data.presCats.find(x => x.id === t.closest('[data-cycle-pcat-col]').dataset.cyclePcatCol);
+      if (cat) { cat.themeIdx = ((cat.themeIdx||0) + 1) % PRES_THEMES.length; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-toggle-pcat-edit]')) {
+      const cat = data.presCats.find(x => x.id === t.closest('[data-toggle-pcat-edit]').dataset.togglePcatEdit);
+      if (cat) { cat.editingTitle = !cat.editingTitle; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-toggle-pcat]')) {
+      const cat = data.presCats.find(x => x.id === t.closest('[data-toggle-pcat]').dataset.togglePcat);
+      if (cat) { cat.open = !cat.open; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-del-pcat]')) {
+      const btn = t.closest('[data-del-pcat]');
+      return confirmAction(btn, () => {
+        data.presCats = data.presCats.filter(x => x.id !== btn.dataset.delPcat);
+        save(); renderDrawer();
+      });
+    }
+    if (t.closest('[data-add-prop]')) {
+      const cat = data.presCats.find(x => x.id === t.closest('[data-add-prop]').dataset.addProp);
+      if (cat) {
+        const p = makeProposal(cat.props.length + 1);
+        p.editing = true;
+        cat.props.push(p);
+        save(); renderDrawer();
+      }
+      return;
+    }
+    if (t.closest('[data-toggle-prop-edit]')) {
+      const [cId, pId] = t.closest('[data-toggle-prop-edit]').dataset.togglePropEdit.split(':');
+      const pr = data.presCats.find(x => x.id === cId)?.props.find(x => x.id === pId);
+      if (pr) { pr.editing = !pr.editing; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-empty-prop]')) {
+      const [cId, pId] = t.closest('[data-empty-prop]').dataset.emptyProp.split(':');
+      const pr = data.presCats.find(x => x.id === cId)?.props.find(x => x.id === pId);
+      if (pr) { pr.q = ''; pr.scripture = ''; pr.next = ''; pr.pub = ''; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-del-prop]')) {
+      const btn = t.closest('[data-del-prop]');
+      const [cId, pId] = btn.dataset.delProp.split(':');
+      return confirmAction(btn, () => {
+        const cat = data.presCats.find(x => x.id === cId);
+        if (cat) cat.props = cat.props.filter(x => x.id !== pId);
+        save(); renderDrawer();
+      });
+    }
+    if (t.closest('[data-clr-prop]')) {
+      const [cId, pId, field] = t.closest('[data-clr-prop]').dataset.clrProp.split(':');
+      const pr = data.presCats.find(x => x.id === cId)?.props.find(x => x.id === pId);
+      if (pr) { pr[field] = ''; save(); renderDrawer(); }
+      return;
+    }
+
+    if (t.closest('[data-toggle-v-edit]')) {
+      const v = data.visite.find(x => x.id === t.closest('[data-toggle-v-edit]').dataset.toggleVEdit);
+      if (v) { v.editing = !v.editing; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-empty-v]')) {
+      const v = data.visite.find(x => x.id === t.closest('[data-empty-v]').dataset.emptyV);
+      if (v) { v.topic = ''; v.scripture = ''; v.notes = ''; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-del-v]')) {
+      const btn = t.closest('[data-del-v]');
+      return confirmAction(btn, () => {
+        data.visite = data.visite.filter(x => x.id !== btn.dataset.delV);
+        save(); renderDrawer();
+      });
+    }
+    if (t.closest('[data-cycle-vsq]')) {
+      const [vId, idx] = t.closest('[data-cycle-vsq]').dataset.cycleVsq.split(':');
+      const v = data.visite.find(x => x.id === vId);
+      if (v) {
+        if (!Array.isArray(v.squares) || v.squares.length !== 4) v.squares = [0,0,0,0];
+        v.squares[Number(idx)] = (v.squares[Number(idx)] + 1) % 3;
+        save(); renderDrawer();
+      }
+      return;
+    }
+    if (t.closest('[data-v-now]')) {
+      const v = data.visite.find(x => x.id === t.closest('[data-v-now]').dataset.vNow);
+      if (v) { v.date = todayISO(); v.time = nowTimeISO(); save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-clr-v-dt]')) {
+      const v = data.visite.find(x => x.id === t.closest('[data-clr-v-dt]').dataset.clrVDt);
+      if (v) { v.date = ''; v.time = ''; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-clr-v]')) {
+      const [vId, f] = t.closest('[data-clr-v]').dataset.clrV.split(':');
+      const v = data.visite.find(x => x.id === vId);
+      if (v) { v[f] = ''; save(); renderDrawer(); }
+      return;
+    }
+
+    if (t.closest('[data-del-g]')) {
+      const btn = t.closest('[data-del-g]');
+      return confirmAction(btn, () => {
+        data.obiettivi = data.obiettivi.filter(x => x.id !== btn.dataset.delG);
+        save(); renderDrawer();
+      });
+    }
+
+    const gsBtn = t.closest('[data-toggle-gs]');
+    if (gsBtn) {
+      const c = data.components.find(x => x.id === gsBtn.dataset.toggleGs);
+      if (c) {
+        c.gs = !c.gs;
+        gsBtn.classList.toggle('on', c.gs);
+        gsBtn.setAttribute('aria-pressed', c.gs ? 'true' : 'false');
+        save();
+      }
+      return;
+    }
+    if (t.closest('[data-add-out]')) {
+      const c = data.components.find(x => x.id === t.closest('[data-add-out]').dataset.addOut);
+      if (c) {
+        c.outings.unshift({ id:uid(), date:todayISO(), time:nowTimeISO(), note:'' });
+        save(); renderDrawer();
+      }
+      return;
+    }
+    if (t.closest('[data-swap-comp]')) {
+      const c = data.components.find(x => x.id === t.closest('[data-swap-comp]').dataset.swapComp);
+      if (c) { c.group = c.group === 'bro' ? 'sis' : 'bro'; save(); renderDrawer(); }
+      return;
+    }
+    if (t.closest('[data-del-comp]')) {
+      const btn = t.closest('[data-del-comp]');
+      return confirmAction(btn, () => {
+        data.components = data.components.filter(x => x.id !== btn.dataset.delComp);
+        save(); renderDrawer();
+      });
+    }
+    if (t.closest('[data-del-out]')) {
+      const [cId, oId] = t.closest('[data-del-out]').dataset.delOut.split(':');
+      const c = data.components.find(x => x.id === cId);
+      if (c) { c.outings = c.outings.filter(x => x.id !== oId); save(); renderDrawer(); }
+      return;
+    }
+  });
+
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.editT) { const x = getT(t.dataset.editT); if (x) { x.name = t.value; save(); } }
+    else if (t.dataset.editB) { const x = getB(getT(), t.dataset.editB); if (x) { x.name = t.value; save(); } }
+    else if (t.dataset.editS) { const x = getS(getB(), t.dataset.editS); if (x) { x.name = t.value; save(); } }
+    else if (t.dataset.editCnote) { const x = getS()?.cRows.find(r => r.id === t.dataset.editCnote); if (x) { x.note = t.value; save(); } }
+    else if (t.dataset.editP) { const x = getS()?.pCards.find(p => p.id === t.dataset.editP); if (x) { x.name = t.value; save(); } }
+    else if (t.dataset.editPcat) { const x = data.presCats.find(c => c.id === t.dataset.editPcat); if (x) { x.name = t.value; save(); } }
+    else if (t.dataset.editPropT) {
+      const [cId,pId] = t.dataset.editPropT.split(':');
+      const pr = data.presCats.find(c => c.id === cId)?.props.find(p => p.id === pId);
+      if (pr) { pr.title = t.value; save(); }
+    }
+    else if (t.dataset.editPropF) {
+      const [cId,pId,f] = t.dataset.editPropF.split(':');
+      const pr = data.presCats.find(c => c.id === cId)?.props.find(p => p.id === pId);
+      if (pr) { pr[f] = t.value; save(); }
+    }
+    else if (t.dataset.editV) {
+      const [vId,f] = t.dataset.editV.split(':');
+      const v = data.visite.find(x => x.id === vId);
+      if (v) { v[f] = t.value; save(); }
+    }
+    else if (t.dataset.editG) {
+      const [gId,f] = t.dataset.editG.split(':');
+      const g = data.obiettivi.find(x => x.id === gId);
+      if (g) { g[f] = t.value; save(); }
+    }
+    else if (t.dataset.editCompName) {
+      const c = data.components.find(x => x.id === t.dataset.editCompName);
+      if (c) { c.name = t.value; save(); }
+    }
+    else if (t.dataset.editOut) {
+      const [cId,oId,f] = t.dataset.editOut.split(':');
+      const o = data.components.find(x => x.id === cId)?.outings.find(x => x.id === oId);
+      if (o) { o[f] = t.value; save(); }
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.dueDate) {
+      const tr = getT(t.dataset.dueDate);
+      if (tr) { tr.assignedDate = t.value; save(); renderMain(true); }
+    }
+    else if (t.dataset.editOut) {
+      const [, , f] = t.dataset.editOut.split(':');
+      if (f === 'date' || f === 'time') renderDrawer();
+    }
+    else if (t.dataset.editCompName && activeDrawer === 'componenti') {
+      renderDrawer();
+    }
+  });
+
+  importInput.addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.territories)) {
+          data = {
+            territories: normalizeTerritories(parsed.territories),
+            presCats: normalizePresCats(parsed.presCats),
+            visite: normalizeVisite(parsed.visite),
+            obiettivi: parsed.obiettivi || [],
+            components: normalizeComponents(parsed.components)
+          };
+          save();
+          nav = { level:'home', tId:null, bId:null, sId:null };
+          renderMain();
+          alert('Backup importato con successo!');
+        } else {
+          alert('File JSON non valido.');
+        }
+      } catch {
+        alert('Errore durante la lettura del file.');
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  renderMain();
+})();
+</script>
+</body>
+</html>
